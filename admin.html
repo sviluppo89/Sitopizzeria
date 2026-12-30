@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/admin.css?v=20261108e">
+  <link rel="stylesheet" href="css/admin.css?v=20261230a">
 </head>
 <body>
 
@@ -116,6 +116,12 @@
             <div class="panel__head"><h2>Ordini online</h2></div>
             <label class="switchrow"><span><b>Accetta ordini dal sito</b><small>Spegnilo se sei troppo pieno o chiuso: il menù resta visibile.</small></span><input type="checkbox" class="switch" data-k="ordini.attivi"></label>
             <label class="field"><span class="field__label">Messaggio quando gli ordini sono in pausa</span><input type="text" data-k="ordini.messaggioPausa"></label>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head"><h2>Gioco «Laura, pedala!»</h2></div>
+            <label class="switchrow"><span><b>Mostra il gioco</b><small>Spento: spariscono gli inviti e chi apre il gioco legge «Il gioco torna presto».</small></span><input type="checkbox" class="switch" data-k="gioco.attivo" data-off></label>
+            <label class="switchrow"><span><b>Mostra la classifica</b><small>Spenta: niente «Salva in classifica» e nessun dato inviato. I punteggi già salvati restano.</small></span><input type="checkbox" class="switch" data-k="gioco.classifica" data-off></label>
           </div>
 
           <div class="panel">
@@ -285,8 +291,8 @@
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
-  <script src="js/icons.js?v=20261108e" defer></script>
-  <script src="js/art.js?v=20261108e" defer></script>
-  <script src="js/admin.js?v=20261108e" defer></script>
+  <script src="js/icons.js?v=20261230a" defer></script>
+  <script src="js/art.js?v=20261230a" defer></script>
+  <script src="js/admin.js?v=20261230a" defer></script>
 </body>
 </html>

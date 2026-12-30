@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Allura&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261108e">
+  <link rel="stylesheet" href="css/style.css?v=20261230a">
 </head>
 <body>
   <a class="skip" href="#menu">Vai al menù</a>
@@ -137,6 +137,14 @@
         </div>
         <ul class="extras__list" id="extras-list"></ul>
       </aside>
+      <a class="play" id="play-menu" href="gioco/" hidden>
+        <img class="play__img" src="gioco/img/laura.png" alt="" width="372" height="340" loading="lazy">
+        <span class="play__txt">
+          <b>Laura, pedala!</b>
+          <small>Il gioco delle consegne di Pizzeria Pallone: salta le buche e lancia le pizze ai clienti.</small>
+        </span>
+        <span class="play__go">Gioca</span>
+      </a>
       <p class="fineprint">Prezzi IVA inclusa. Per allergeni e intolleranze chiedi al personale.</p>
     </section>
 
@@ -289,6 +297,14 @@
             <button type="button" class="btn btn--light" id="cs-sent-ok">Ho capito</button>
             <button type="button" class="btn btn--ghost" id="cs-sent-clear">Svuota l'ordine</button>
           </div>
+          <a class="play play--sent" id="play-sent" href="gioco/" hidden>
+            <img class="play__img" src="gioco/img/laura.png" alt="" width="372" height="340" loading="lazy">
+            <span class="play__txt">
+              <b>Mentre aspetti, gioca!</b>
+              <small>Fai le consegne con Laura</small>
+            </span>
+            <span class="play__go">Gioca</span>
+          </a>
         </div>
         <p class="cart-hint">Tocca <b><i data-icon="pencil"></i> Modifica</b> sotto una pizza per aggiungere ingredienti o una nota (es. ben cotta).</p>
         <ul class="cart" id="cart-list"></ul>
@@ -357,8 +373,8 @@
     </form>
   </dialog>
 
-  <script src="js/icons.js?v=20261108e"></script>
-  <script src="js/art.js?v=20261108e"></script>
-  <script src="js/app.js?v=20261108e"></script>
+  <script src="js/icons.js?v=20261230a"></script>
+  <script src="js/art.js?v=20261230a"></script>
+  <script src="js/app.js?v=20261230a"></script>
 </body>
 </html>

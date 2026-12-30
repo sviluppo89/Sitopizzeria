@@ -621,7 +621,7 @@
     const info = S.draft.info;
     $$("#shop-form [data-k]").forEach((el) => {
       const v = getPath(info, el.dataset.k);
-      if (el.type === "checkbox") el.checked = v !== false;
+      if (el.type === "checkbox") el.checked = "off" in el.dataset ? v === true : v !== false; // data-off: spento se manca
       else if (el.dataset.type === "money") el.value = moneyInput(v);
       else el.value = v ?? "";
     });

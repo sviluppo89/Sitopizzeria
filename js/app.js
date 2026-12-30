@@ -44,6 +44,10 @@
   const day = (d) => new Date(d + "T00:00:00"); // data locale, non UTC
   const inRange = (o) => (!o.dal || day(o.dal) <= today0) && (!o.al || day(o.al) >= today0);
   const ORDERS_ON = TABLE || !C.ordini || C.ordini.attivi !== false; // al tavolo si ordina sempre a voce
+  // Gioco «Laura, pedala!»: gli inviti compaiono solo se acceso dall'admin
+  if (C.gioco && C.gioco.attivo === true) {
+    ["#play-menu", "#play-sent"].forEach((s) => { const a = $(s); if (!a) return; a.hidden = false; if (TABLE) a.href = "gioco/?tavolo"; });
+  } else ["#play-menu", "#play-sent"].forEach((s) => { const a = $(s); if (a) a.remove(); });
   const MENU = [];
   const todayOk = (o) => !o.giorni || !o.giorni.length || o.giorni.includes(new Date().getDay());
   const promos = (DATA.promo || []).filter((o) => o.attiva !== false && inRange(o) && (!C.offerteSoloOggi || todayOk(o)));

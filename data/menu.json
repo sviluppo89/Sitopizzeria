@@ -62,7 +62,11 @@
    "messaggioPausa": "Al momento non accettiamo ordini online. Chiamaci!"
   },
   "avviso": "",
-  "offerteSoloOggi": true
+  "offerteSoloOggi": true,
+  "gioco": {
+   "attivo": false,
+   "classifica": false
+  }
  },
  "promo": [
   {
