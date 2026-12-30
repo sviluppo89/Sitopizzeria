@@ -65,7 +65,8 @@
   "offerteSoloOggi": true,
   "gioco": {
    "attivo": false,
-   "classifica": false
+   "classifica": false,
+   "carosello": false
   }
  },
  "promo": [

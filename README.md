@@ -44,3 +44,24 @@ Il pannello pubblica sul ramo `main` (si cambia in "Impostazioni avanzate" all'a
 
 Per provare in locale serve un piccolo server (il sito legge `data/menu.json`), ad esempio
 `python3 -m http.server`, poi apri http://localhost:8000
+
+## Gioco «Laura, pedala!»
+
+Il gioco sta nella cartella `gioco/`: `index.html` e `img/` vengono dall'artefatto
+https://claude.ai/artifact/JmdqLSzNTkuynQ87gesivP e **non si modificano**.
+I collegamenti con il sito stanno in file separati:
+
+- `gioco/sito.css` e `gioco/sito.js`: gioco acceso o spento (spento = si torna al menù),
+  «Ordina una pizza» a fine partita e, dalla fase 2, la classifica.
+
+Nel gioco si aggiungono solo due righe:
+
+```html
+<link rel="stylesheet" href="sito.css">      <!-- nel <head>, dopo il link ai font -->
+<script src="sito.js"></script>              <!-- in fondo, prima di </body> -->
+```
+
+**«Aggiorna il gioco»**: riprendere `index.html` e tutta `img/` dal link (togliendo le immagini
+che non ci sono più), rimettere le due righe, provare tutto da telefono (gioco acceso e spento,
+fine partita, «Ordina una pizza», classifica) e chiedere l'ok prima di pubblicare.
+Gli interruttori sono in Area riservata › Negozio › Gioco.

@@ -1,0 +1,8 @@
+/* Collegamenti del gioco con il sito della pizzeria (file separato: il gioco si aggiorna senza toccarlo).
+   Nel gioco servono solo due righe: questo foglio nel <head> e sito.js in fondo al <body>. */
+
+/* niente gioco a schermo finché il sito non conferma che è acceso */
+html:not(.sito-ok) { visibility: hidden; }
+
+/* «Ordina una pizza» e gli altri pulsanti-link, con lo stile dei pulsanti del gioco */
+a.btn { display: grid; place-items: center; color: var(--ink); text-decoration: none; text-align: center; }

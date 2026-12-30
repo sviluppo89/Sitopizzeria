@@ -44,10 +44,13 @@
   const day = (d) => new Date(d + "T00:00:00"); // data locale, non UTC
   const inRange = (o) => (!o.dal || day(o.dal) <= today0) && (!o.al || day(o.al) >= today0);
   const ORDERS_ON = TABLE || !C.ordini || C.ordini.attivi !== false; // al tavolo si ordina sempre a voce
-  // Gioco «Laura, pedala!»: gli inviti compaiono solo se acceso dall'admin
-  if (C.gioco && C.gioco.attivo === true) {
-    ["#play-menu", "#play-sent"].forEach((s) => { const a = $(s); if (!a) return; a.hidden = false; if (TABLE) a.href = "gioco/?tavolo"; });
-  } else ["#play-menu", "#play-sent"].forEach((s) => { const a = $(s); if (a) a.remove(); });
+  // Gioco «Laura, pedala!»: inviti e locandina solo se acceso dall'admin
+  const GIOCO = !!(C.gioco && C.gioco.attivo === true);
+  const GIOCO_URL = TABLE ? "gioco/?tavolo" : "gioco/";
+  if (GIOCO) {
+    $("#gioco-spot").hidden = false;
+    ["#play-menu", "#play-sent"].forEach((s) => { const a = $(s); a.hidden = false; a.href = GIOCO_URL; });
+  } else ["#gioco-spot", "#play-sent"].forEach((s) => { const a = $(s); if (a) a.remove(); });
   const MENU = [];
   const todayOk = (o) => !o.giorni || !o.giorni.length || o.giorni.includes(new Date().getDay());
   const promos = (DATA.promo || []).filter((o) => o.attiva !== false && inRange(o) && (!C.offerteSoloOggi || todayOk(o)));
@@ -351,8 +354,19 @@
     ? offers.sort((a, b) => validToday(b) - validToday(a))
     : [...PRODUCTS.values()].filter((p) => p.tag.includes("consigliata") || p.tag.includes("novita"));
   if (offers.length) $("#featured-title").textContent = "Le offerte";
-  if (!featuredList.length) $("#featured-wrap").remove(); // nessuna offerta oggi: niente carosello
-  else $("#featured").innerHTML = featuredList.map((p) => `
+  // locandina del gioco in fondo al carosello (se accesa dall'admin)
+  const LOCANDINA = GIOCO && C.gioco.carosello === true ? `
+    <a class="fcard fcard--gioco" href="${GIOCO_URL}" aria-label="Gioca a Laura, pedala!">
+      <div class="fcard__art"><img src="gioco/img/laura.webp" alt="" loading="lazy"><b>Laura,<br>pedala!</b></div>
+      <span class="badge badge--novita">${ic("sparkle")} Gioco</span>
+      <div class="fcard__body">
+        <span class="fcard__name">Laura, pedala!</span>
+        <span class="fcard__desc">Il gioco delle consegne di Pizzeria Pallone</span>
+        <span class="fcard__price">Gioca gratis ›</span>
+      </div>
+    </a>` : "";
+  if (!featuredList.length && !LOCANDINA) $("#featured-wrap").remove(); // nessuna offerta oggi: niente carosello
+  else $("#featured").innerHTML = LOCANDINA && !featuredList.length ? LOCANDINA : featuredList.map((p) => `
     <div class="fcard${canOrder(p) ? "" : " is-off"}" data-id="${p.id}">
       <button type="button" class="item__open" data-open="${p.id}" aria-label="${esc(p.nome)}, ${priceLabel(p)}. Dettagli"></button>
       <div class="fcard__art">${art(p)}</div>
@@ -363,7 +377,7 @@
         <span class="fcard__price">${priceHTML(p)}</span>
       </div>
       ${addBtn(p.id)}
-    </div>`).join("");
+    </div>`).join("") + LOCANDINA;
 
   const todayDeals = SCONTI.filter((x) => [...PRODUCTS.values()].some((p) => p.deal === x));
   if (todayDeals.length) {

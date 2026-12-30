@@ -863,3 +863,10 @@ body.is-table:has(#cartbar[hidden]) { padding-bottom: 0; } /* al tavolo senza or
 .play__txt small { font-size: .85rem; line-height: 1.3; opacity: .88; }
 .play__go { flex: none; padding: 9px 16px; border-radius: 999px; background: #ffd91f; color: #17120f; font-weight: 900; font-size: .95rem; }
 .play--sent { margin: 12px 0 0; }
+.gioco-spot { max-width: 980px; margin: 8px auto 0; padding: 0 16px; }
+.gioco-spot .play { margin-top: 0; }
+.fcard--gioco { color: inherit; text-decoration: none; }
+.fcard--gioco .fcard__art { background: radial-gradient(circle at 70% 40%, #1d7a4f, #0b4d2c 70%); }
+.fcard--gioco .fcard__art img { left: auto; right: 4%; top: 12%; width: 48%; height: 80%; object-fit: contain; }
+.fcard--gioco .fcard__art b { position: absolute; left: 7%; top: 50%; transform: translateY(-50%) rotate(-4deg); color: #ffd91f; font-weight: 900; font-size: clamp(1.4rem, 7vw, 2rem); line-height: 1; text-shadow: 0 3px 0 #17120f; }
+.fcard--gioco .fcard__price { color: var(--green); }
