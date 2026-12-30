@@ -311,7 +311,8 @@
   renderHours();
 
   /* ---------- Render menù ---------- */
-  $("#cats").innerHTML = MENU.map((c) => `<a class="cat" href="#${c.offerte ? "featured-wrap" : "cat-" + esc(c.id)}" data-id="${esc(c.id)}">${esc(c.nome)}</a>`).join("");
+  $("#cats").innerHTML = MENU.map((c) => `<a class="cat" href="#${c.offerte ? "featured-wrap" : "cat-" + esc(c.id)}" data-id="${esc(c.id)}">${esc(c.nome)}</a>`).join("")
+    + (GIOCO ? '<a class="cat cat--gioco" href="#gioco-spot" data-id="gioco">Gioco</a>' : ""); // scheda del gioco dopo l'ultima categoria
 
   const addBtn = (id) => {
     const p = PRODUCTS.get(id);
@@ -438,7 +439,7 @@
     if ($("#featured-wrap")) $("#featured-wrap").hidden = filtering;
     if ($("#spot-wrap")) $("#spot-wrap").hidden = filtering || !SPOT.length;
     $("#search-clear").hidden = !q;
-    $$(".cat").forEach((l) => (l.hidden = l.dataset.id === "offerte" ? (filtering ? $("#cat-offerte").hidden : !$("#featured-wrap")) : $("#cat-" + l.dataset.id).hidden));
+    $$(".cat").forEach((l) => (l.hidden = l.dataset.id === "gioco" ? filtering : l.dataset.id === "offerte" ? (filtering ? $("#cat-offerte").hidden : !$("#featured-wrap")) : $("#cat-" + l.dataset.id).hidden));
     $$('.cat[data-id="offerte"]').forEach((l) => (l.href = filtering ? "#cat-offerte" : "#featured-wrap"));
   }
   const search = $("#search");
@@ -490,6 +491,8 @@
     const fw = $("#featured-wrap");
     // finché il carosello delle offerte è sullo schermo, è attivo "Le offerte"
     if (fw && !fw.hidden && $('.cat[data-id="offerte"]') && fw.getBoundingClientRect().bottom > 140) cur = "offerte";
+    const gs = $("#gioco-spot");
+    if (gs && !gs.hidden && gs.getBoundingClientRect().top <= line + 40) cur = "gioco";
     setActive(cur || ($$(".cat-section:not([hidden])")[0] || {}).dataset?.id);
     $(".cats").classList.toggle("is-stuck", $(".cats").getBoundingClientRect().top <= parseInt(getComputedStyle(document.documentElement).getPropertyValue("--appbar-h")) + 1);
   }
