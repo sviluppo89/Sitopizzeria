@@ -62,7 +62,7 @@
       const l = dati ? dati.liste[sch] || [] : [];
       $("#gioco-clas-list").innerHTML = !dati ? '<p class="gclas__msg">La classifica non è disponibile in questo momento.</p>'
         : !l.length ? `<p class="gclas__msg">${sch === "settimana" ? "Nessun punteggio questa settimana: il primo posto è libero!" : "Ancora nessun punteggio."}</p>`
-        : `<ol class="gclas__l">${l.map((r) => `<li><b class="gclas__pos">${r.pos}</b><span class="gclas__chi"><b>${esc(r.nome)}</b><small>${r.scrigni ? r.scrigni + (r.scrigni === 1 ? " scrigno · " : " scrigni · ") : ""}${esc(r.dove)} · ${esc(r.data)}</small></span><b class="gclas__eu">${fmt(r.incasso)}</b></li>`).join("")}</ol>`;
+        : `<ol class="gclas__l">${l.map((r0) => ({ ...r0, pos: Number(r0.pos) | 0, scrigni: Number(r0.scrigni) | 0, incasso: Number(r0.incasso) || 0 })).map((r) => `<li><b class="gclas__pos">${r.pos}</b><span class="gclas__chi"><b>${esc(r.nome)}</b><small>${r.scrigni ? r.scrigni + (r.scrigni === 1 ? " scrigno · " : " scrigni · ") : ""}${esc(r.dove)} · ${esc(r.data)}</small></span><b class="gclas__eu">${fmt(r.incasso)}</b></li>`).join("")}</ol>`;
     };
     $("#gioco-clas-tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-gk]"); if (b) { sch = b.dataset.gk; draw(); } });
     box.hidden = false;

@@ -200,7 +200,7 @@
   function disegna(s, msg) {
     const l = LISTE(), mia = dati && dati.mia, pos = (dati && dati.posizione) || {};
     const righe = !msg && dati ? (dati.liste[scheda] || []) : [];
-    const riga = (r, p, io) => `<li class="${io ? 'io' : ''}"><b class="pos">${p}</b><span class="chi"><b>${esc(r.nome)}</b><small>${r.scrigni ? r.scrigni + (r.scrigni === 1 ? ' scrigno' : ' scrigni') + ' · ' : ''}${esc(r.dove)} · ${esc(r.data)}</small></span><b class="eu">${soldi(r.incasso)}</b></li>`;
+    const riga = (r0, p, io) => { const r = { ...r0, incasso: Number(r0.incasso) || 0, scrigni: Number(r0.scrigni) | 0 }; p = Number(p) | 0; return `<li class="${io ? 'io' : ''}"><b class="pos">${p}</b><span class="chi"><b>${esc(r.nome)}</b><small>${r.scrigni ? r.scrigni + (r.scrigni === 1 ? ' scrigno' : ' scrigni') + ' · ' : ''}${esc(r.dove)} · ${esc(r.data)}</small></span><b class="eu">${soldi(r.incasso)}</b></li>`; };
     const dentro = mia && righe.some((r) => r.id === mia.id);
     const fuori = mia && !dentro && pos[scheda] ? `<li class="sep" aria-hidden="true">…</li>${riga(mia, pos[scheda], true)}` : '';
     s.innerHTML = `<div class="foglio clas">

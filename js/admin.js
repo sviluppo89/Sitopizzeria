@@ -1300,7 +1300,8 @@
       if (j.errore === "codice" || j.errore === "nessun-codice") { store.del(K_CLAS); return clasLogin(j.errore === "codice" ? CLAS_ERR.codice : "", j.errore === "nessun-codice"); }
       return clasBody(`<div class="panel"><p class="clas-msg">${esc(clasErr(j))}</p></div>`);
     }
-    clasRows = j.righe || []; clasFoglio = j.foglio || "";
+    clasRows = (j.righe || []).map((r) => ({ ...r, incasso: Number(r.incasso) || 0, scrigni: Number(r.scrigni) | 0 }));
+    clasFoglio = /^https:\/\/docs\.google\.com\//.test(j.foglio || "") ? j.foglio : "";
     clasRender();
   }
   function clasRender() {
