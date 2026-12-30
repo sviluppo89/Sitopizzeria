@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it"><head><meta charset="utf-8">
+<html lang="it" style="visibility:hidden"><head><meta charset="utf-8">
 <title>Laura, pedala!</title>
 <meta name="claude:search" content="Gioco a un solo tocco di Pizzeria Pallone. Si pedala in bici con i cartoni della pizza sul portapacchi: si tocca lo schermo per saltare buche, gatti e auto, e con il tasto Lancia si tirano le pizze ai clienti e nel panaro calato dal balcone, a tempo. Disegno a fumetto, corsa laterale infinita, tipo runner.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
@@ -87,7 +87,6 @@ a.btn{display:grid;place-items:center;color:var(--ink);text-decoration:none;text
 #voto{display:flex;justify-content:center;gap:10px}#voto{gap:6px}#voto svg{width:32%;max-width:112px;height:auto}#voto .via{opacity:.2;filter:grayscale(1)}
 #fRec{background:var(--giallo);border-radius:9px;padding:4px 10px;justify-self:center}
 </style>
-<section class="scr" id="spento" hidden style="background:#17120f99"><div class="foglio" style="margin-block:auto"><h2>Il gioco torna presto</h2><p>Laura sta sistemando la bici. Intanto dai un'occhiata al menù.</p><a class="btn sito" href="../">Vai al menù</a></div></section>
 <section class="scr" id="stop" hidden><div class="foglio"><h2>Pausa</h2><p>La pizza intanto si fredda.</p><button class="btn" id="bRip">Riprendi</button><button class="btn alt" id="bRic">Ricomincia</button><button class="btn alt" id="bEsci">Chiudi il turno</button></div></section>
 <section class="scr" id="fine" hidden><div class="foglio">
  <h2 id="fTit"></h2><div id="voto" role="img" hidden></div><div class="num" id="fTot"></div><p id="fRec" hidden>Nuovo record!</p><p id="fQ" style="font-weight:700"></p><p id="fDet"></p>
@@ -706,7 +705,7 @@ function bott(m){$('bL').style.visibility=G.tri>0?'hidden':'';const sd=$('strada
 function vibra(n){try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}}
 let sP=0,sV=0;
 function hud(){if(G.serie!==sP){const s=$('serie');if(G.serie>sP&&G.serie>1&&!calmo)s.animate([{transform:'scale(1.45) rotate(-5deg)'},{transform:'none'}],{duration:260,easing:'ease-out'});sP=G.serie;}$('soldi').textContent=euro(G.soldi)+' €';$('serie').hidden=G.serie<1;{const s=$('serie'),n=G.serie,k=n?(n-1)%5+1:0,g=[...s.querySelectorAll('g')];s.lastChild.textContent=n;s.setAttribute('aria-label',n+' verdi, '+(5-k||5)+' alla prossima pizza');g.forEach((e,i)=>e.classList.toggle('si',i<k));if(k===5&&n!==sV&&!calmo)s.firstChild.animate([{transform:'none'},{transform:'scale(1.7) rotate(200deg)',offset:.5},{transform:'rotate(360deg)'}],{duration:620,easing:'ease-out'});sV=n}const n=G.festa?LUCI:G.verdi,v=$('verdi'),r=LUCI-n;const ft=!G.festa&&G.festaq===G.q;v.hidden=!!G.fe||!!G.fin;v.classList.toggle('fatta',ft);v.firstChild.textContent=ft?(G.q<2?'Prossima '+quale(G.q+1).a:'Festa fatta!'):r===0?'Raggiungi l’arco!':r===1?'Ancora una!':r===2?'Ancora due!':'Festa in piazza';v.classList.toggle('quasi',!ft&&r<3);v.classList.toggle('piena',r===0&&!ft);v.setAttribute('aria-label',n+' luci su '+LUCI+' per la festa');[...v.querySelectorAll('i')].forEach((e,i)=>{const s=ft||i<n;if(s&&!ft&&!e.classList.contains('si')&&!calmo)e.animate([{transform:'scale(2.4)'},{transform:'none'}],{duration:380,easing:'ease-out'});e.classList.toggle('si',s)})}
-function vedi(s){for(const i of['home','stop','fine','spento'])$(i).hidden=i!==s;$('hud').hidden=s==='home'||s==='fine'}
+function vedi(s){for(const i of['home','stop','fine'])$(i).hidden=i!==s;$('hud').hidden=s==='home'||s==='fine'}
 function parti(){audio();ambiente(null);nuova();$('bL').hidden=false;G.pizze=0;stato='carico';Kc=0;passoM=0;hud();vedi('');prima=0}
 function via(){const g=G;g.pizze=5;Kc=1;g.freno=.2;g.t=0;stato='gioca';hud()}
 function pausa(){if(stato==='cade')ambiente(null);if(stato==='gioca'||stato==='conto'||stato==='festa'){if(amb){amb.g.gain.cancelScheduledValues(0);amb.g.gain.value=0}stato='pausa';vedi('stop');$('bRip').focus({preventScroll:true})}}
@@ -743,8 +742,9 @@ misura();nuova();segnaMuto();scriviRec();requestAnimationFrame(giro);
 const TAVOLO=new URLSearchParams(location.search).has('tavolo');
 document.querySelectorAll('a.sito').forEach(a=>a.href=TAVOLO?'../?tavolo':'../');
 let CFG={attivo:false,classifica:false};
+// gioco spento dall'admin: si torna al menù senza mostrare niente del gioco
 fetch('../data/menu.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{CFG={...CFG,...((d.info||{}).gioco||{})}}).catch(()=>{}).then(()=>{
- if(CFG.attivo===true)vedi('home');
- else{stato='spento';$('hud').hidden=true;$('spento').hidden=false}});
+ if(CFG.attivo===true){document.documentElement.style.visibility='';vedi('home')}
+ else location.replace(TAVOLO?'../?tavolo':'../')});
 </script>
 </body></html>
