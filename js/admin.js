@@ -623,7 +623,7 @@
       const v = getPath(info, el.dataset.k);
       if (el.type === "checkbox") el.checked = "off" in el.dataset ? v === true : v !== false; // data-off: spento se manca
       else if (el.dataset.type === "money") el.value = moneyInput(v);
-      else el.value = v ?? "";
+      else el.value = v ?? el.dataset.def ?? "";
     });
     $("#hours-on").checked = !!info.orari;
     renderHours();
@@ -1228,6 +1228,119 @@
     const cv = $("#qr canvas"); if (!cv) return;
     const a = document.createElement("a"); a.href = cv.toDataURL("image/png"); a.download = "qr-menu-pizzeria-pallone.png"; a.click();
   });
+
+  /* ---------- Classifica del gioco: Togli / Rimetti ----------
+     Il codice di gestione è diverso dal codice GitHub, resta solo su questo telefono
+     e va solo allo script della classifica, che lo controlla. Il codice GitHub non
+     viene mai mandato allo script. */
+  const K_CLAS = "pallone-classifica-codice";
+  const CLAS_RE = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
+  const clasUrl = () => String(getPath(S.draft || {}, "info.gioco.url") || getPath((S.base || {}).data || {}, "info.gioco.url") || "").trim();
+  let clasRows = [], clasFoglio = "";
+  async function clasCall(body) {
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 15000);
+    try {
+      const r = await fetch(clasUrl(), { method: "POST", body: JSON.stringify(body), headers: { "Content-Type": "text/plain;charset=utf-8" }, signal: ctl.signal });
+      return await r.json();
+    } catch { return { ok: false, errore: "rete" }; } finally { clearTimeout(t); }
+  }
+  const CLAS_ERR = {
+    rete: "La classifica non risponde. Controlla la connessione e riprova.",
+    codice: "Codice di gestione sbagliato.",
+    bloccato: "Troppi tentativi sbagliati: riprova tra 15 minuti.",
+    "gia-impostato": "Il codice di gestione è già stato scelto. Inserisci quello.",
+    "codice-corto": "Il codice deve avere almeno 8 caratteri.",
+    "non-trovata": "Punteggio non trovato: aggiorna l'elenco.",
+  };
+  const clasErr = (j) => CLAS_ERR[j && j.errore] || "Qualcosa non va: riprova tra poco.";
+  const clasBody = (html) => { $("#clas-body").innerHTML = html; };
+  function clasLogin(msg, prima) {
+    clasBody(`
+      <div class="panel">
+        <p class="muted">${prima
+          ? "Prima volta: scegli un <b>codice di gestione</b> (almeno 8 caratteri) e scrivilo due volte. Serve solo per togliere e rimettere i punteggi. <b>Non usare il codice GitHub.</b>"
+          : "Inserisci il tuo <b>codice di gestione</b>. Resta salvato solo su questo telefono. <b>Non è il codice GitHub.</b>"}</p>
+        <form id="clas-login" class="stack" novalidate>
+          <label class="field"><span class="field__label">Codice di gestione</span><input type="password" id="clas-code" autocomplete="off" minlength="8" required></label>
+          ${prima ? `<label class="field"><span class="field__label">Ripeti il codice</span><input type="password" id="clas-code2" autocomplete="off" minlength="8" required></label>` : ""}
+          ${msg ? `<p class="clas-msg" role="alert">${esc(msg)}</p>` : ""}
+          <button class="btn btn--primary btn--block" type="submit">${prima ? "Salva il codice" : "Entra"}</button>
+        </form>
+      </div>`);
+    $("#clas-login").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const c = $("#clas-code").value;
+      if (prima) {
+        if (c.length < 8) return clasLogin(CLAS_ERR["codice-corto"], true);
+        if (c !== $("#clas-code2").value) return clasLogin("I due codici non sono uguali.", true);
+        const j = await clasCall({ azione: "imposta", codice: c });
+        if (!j.ok) return clasLogin(clasErr(j), j.errore !== "gia-impostato");
+      }
+      const v = await clasCall({ azione: "verifica", codice: c });
+      if (v.ok) { store.set(K_CLAS, c); return clasLoad(); }
+      if (v.errore === "nessun-codice") return clasLogin("", true);
+      clasLogin(clasErr(v), false);
+    });
+    setTimeout(() => $("#clas-code") && $("#clas-code").focus(), 50);
+  }
+  async function clasLoad() {
+    if (!CLAS_RE.test(clasUrl())) {
+      clasBody(`<div class="panel"><p class="muted">La classifica non è ancora collegata. Quando è pronta, il suo indirizzo va in <b>Gioco › Indirizzo della classifica</b>.</p></div>`);
+      return;
+    }
+    const codice = store.get(K_CLAS, "");
+    if (!codice) {
+      clasBody('<p class="muted">Controllo…</p>');
+      const v = await clasCall({ azione: "verifica", codice: "" });
+      return v.errore === "rete" ? clasBody(`<div class="panel"><p class="clas-msg">${esc(clasErr(v))}</p></div>`) : clasLogin("", v.errore === "nessun-codice");
+    }
+    clasBody('<p class="muted">Carico i punteggi…</p>');
+    const j = await clasCall({ azione: "lista", codice });
+    if (!j.ok) {
+      if (j.errore === "codice" || j.errore === "nessun-codice") { store.del(K_CLAS); return clasLogin(j.errore === "codice" ? CLAS_ERR.codice : "", j.errore === "nessun-codice"); }
+      return clasBody(`<div class="panel"><p class="clas-msg">${esc(clasErr(j))}</p></div>`);
+    }
+    clasRows = j.righe || []; clasFoglio = j.foglio || "";
+    clasRender();
+  }
+  function clasRender() {
+    const soldi = (v) => fmt(v);
+    clasBody(`
+      <p class="muted">«Togli» nasconde il punteggio a tutti, senza cancellarlo dal Foglio: chi viene dopo sale di una posizione. «Rimetti» lo fa tornare.</p>
+      ${clasRows.length ? `<ul class="clas-list">${clasRows.map((r) => `
+        <li class="clas-row${r.nascosto ? " is-off" : ""}">
+          <span class="clas-row__txt"><b>${esc(r.nome)}</b>
+            <small>${soldi(r.incasso)} · ${r.scrigni ? r.scrigni + (r.scrigni === 1 ? " scrigno" : " scrigni") + " · " : ""}${esc(r.dove)} · ${esc(r.data)}</small>
+            ${r.nascosto ? '<span class="tag tag--off">Tolto</span>' : ""}</span>
+          <button type="button" class="btn btn--sm ${r.nascosto ? "btn--light" : "btn--danger-ghost"}" data-clas-id="${esc(r.id)}" data-clas-do="${r.nascosto ? "rimetti" : "togli"}">${r.nascosto ? "Rimetti" : "Togli"}</button>
+        </li>`).join("")}</ul>` : '<div class="panel"><p class="muted">Ancora nessun punteggio salvato.</p></div>'}
+      ${clasFoglio ? `<a class="btn btn--ghost btn--block" href="${esc(clasFoglio)}" target="_blank" rel="noopener">Apri il Foglio Google</a>` : ""}
+      <button type="button" class="btn btn--ghost btn--block" id="clas-forget">Dimentica il codice su questo telefono</button>`);
+  }
+  $("#clas-body").addEventListener("click", async (e) => {
+    if (e.target.closest("#clas-forget")) { store.del(K_CLAS); toast("Codice di gestione tolto da questo telefono"); return clasLoad(); }
+    const b = e.target.closest("[data-clas-id]"); if (!b) return;
+    const r = clasRows.find((x) => x.id === b.dataset.clasId); if (!r) return;
+    const fai = b.dataset.clasDo;
+    if (fai === "togli") {
+      $("#clas").close();
+      const ok = await ask(`Togliere «${r.nome}» dalla classifica?`, `${fmt(r.incasso)} del ${r.data}. Il punteggio sparisce per tutti ma resta nel Foglio: puoi rimetterlo quando vuoi.`, "Togli");
+      $("#clas").showModal();
+      if (!ok) return;
+    }
+    b.disabled = true;
+    const j = await clasCall({ azione: fai, id: r.id, codice: store.get(K_CLAS, "") });
+    if (!j.ok) {
+      b.disabled = false;
+      if (j.errore === "codice") { store.del(K_CLAS); return clasLogin(CLAS_ERR.codice, false); }
+      return toast(clasErr(j), true);
+    }
+    r.nascosto = fai === "togli"; clasRender();
+    toast(fai === "togli" ? "Punteggio tolto dalla classifica" : "Punteggio rimesso in classifica");
+  });
+  $("#clas-open").addEventListener("click", () => { $("#clas").showModal(); clasLoad(); });
+  $("#clas-reload").addEventListener("click", clasLoad);
+  $("#clas").addEventListener("click", (e) => { if (e.target.closest("[data-clas-close]")) $("#clas").close(); });
 
   // avvisa prima di chiudere con modifiche non pubblicate
   addEventListener("beforeunload", (e) => { if (!S.demo && isDirty()) { e.preventDefault(); e.returnValue = ""; } });

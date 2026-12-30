@@ -870,3 +870,18 @@ body.is-table:has(#cartbar[hidden]) { padding-bottom: 0; } /* al tavolo senza or
 .fcard--gioco .fcard__art img { left: auto; right: 4%; top: 12%; width: 48%; height: 80%; object-fit: contain; }
 .fcard--gioco .fcard__art b { position: absolute; left: 7%; top: 50%; transform: translateY(-50%) rotate(-4deg); color: #ffd91f; font-weight: 900; font-size: clamp(1.4rem, 7vw, 2rem); line-height: 1; text-shadow: 0 3px 0 #17120f; }
 .fcard--gioco .fcard__price { color: var(--green); }
+.gclas { margin-top: 12px; background: var(--surface); border-radius: var(--r); box-shadow: var(--shadow-1); padding: 14px; display: grid; gap: 10px; }
+.gclas__t { margin: 0; font-size: 1.05rem; font-weight: 900; }
+.gclas__tabs { display: flex; gap: 6px; }
+.gclas__tabs button { flex: 1; min-height: 40px; border-radius: 999px; border: 1.5px solid var(--line); background: transparent; color: var(--ink); font: inherit; font-weight: 800; font-size: .9rem; }
+.gclas__tabs [aria-selected="true"] { background: var(--green); border-color: var(--green); color: #fff; }
+.gclas__one { font-weight: 800; color: var(--muted); font-size: .9rem; }
+.gclas__msg { margin: 0; color: var(--muted); font-size: .92rem; }
+.gclas__l { list-style: none; margin: 0; padding: 0; display: grid; }
+.gclas__l li { display: grid; grid-template-columns: 28px 1fr auto; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+.gclas__l li:first-child { border-top: 0; }
+.gclas__pos { text-align: center; font-weight: 900; color: var(--green); }
+.gclas__chi { display: grid; min-width: 0; line-height: 1.2; }
+.gclas__chi b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .95rem; }
+.gclas__chi small { color: var(--muted); font-size: .8rem; }
+.gclas__eu { font-weight: 900; white-space: nowrap; }

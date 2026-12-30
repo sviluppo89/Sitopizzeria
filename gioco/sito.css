@@ -6,3 +6,31 @@ html:not(.sito-ok) { visibility: hidden; }
 
 /* «Ordina una pizza» e gli altri pulsanti-link, con lo stile dei pulsanti del gioco */
 a.btn { display: grid; place-items: center; color: var(--ink); text-decoration: none; text-align: center; }
+
+/* Classifica: riquadro di fine partita e schermata */
+.sclas { display: grid; gap: 10px; padding: 12px; border: 3px solid var(--ink); border-radius: 14px; background: #fff; }
+.sclas p { margin: 0; }
+.sclas__t { font-weight: 700; font-size: 19px; }
+.sclas__due { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sclas__due .btn { font-size: 18px; min-height: 52px; padding: 6px 8px; }
+.sclas__nomi { display: grid; gap: 8px; }
+.sclas__nomi .btn { font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 19px; }
+.sclas__n { font-size: 14px; color: #5b524a; }
+.sclas .link { background: none; text-decoration: underline; font-weight: 700; min-height: 40px; }
+#classifica { z-index: 6; background: #17120fcc; }
+#classifica .foglio { margin-block: auto; }
+.clas { text-align: left; }
+.clas h2 { text-align: center; }
+.clas__sub { text-align: center; font-weight: 700; }
+.clas__tab { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.clas__tab button { min-height: 44px; border-radius: 10px; border: 3px solid var(--ink); background: #fff; font-weight: 700; }
+.clas__tab [aria-selected="true"] { background: var(--ink); color: #fff; }
+.clas__l { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 52vh; overflow-y: auto; }
+.clas__l li { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 10px; background: #fff; }
+.clas__l li.io { background: var(--giallo); outline: 3px solid var(--ink); }
+.clas__l li.sep { display: block; text-align: center; background: none; padding: 0; }
+.clas__l .pos { font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 22px; text-align: center; }
+.clas__l .chi { display: grid; line-height: 1.15; min-width: 0; }
+.clas__l .chi b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.clas__l .chi small { font-size: 14px; color: #5b524a; }
+.clas__l .eu { font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 21px; white-space: nowrap; }

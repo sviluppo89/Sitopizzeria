@@ -65,3 +65,13 @@ Nel gioco si aggiungono solo due righe:
 che non ci sono più), rimettere le due righe, provare tutto da telefono (gioco acceso e spento,
 fine partita, «Ordina una pizza», classifica) e chiedere l'ok prima di pubblicare.
 Gli interruttori sono in Area riservata › Negozio › Gioco.
+
+### Classifica (Foglio Google)
+
+- `classifica/Codice.gs` e `classifica/appsscript.json`: lo script dell'app web Google che salva i punteggi
+  nel Foglio «Classifica «Laura, pedala!»» (creato dallo script al primo uso). Nessun segreto in questi file.
+- Il codice di gestione (per Togli/Rimetti) è salvato nello script solo come impronta SHA-256,
+  e sul telefono del titolare (Area riservata › Negozio › Gestisci classifica). Non è il codice GitHub.
+- L'indirizzo dell'app web va in Area riservata › Negozio › Gioco › Indirizzo della classifica.
+- Quando cambia `Codice.gs`: in Apps Script incollare il nuovo codice, poi Esegui il deployment ›
+  Gestisci deployment › modifica › Nuova versione (l'indirizzo resta lo stesso).

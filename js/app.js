@@ -51,6 +51,29 @@
     $("#gioco-spot").hidden = false;
     ["#play-menu", "#play-sent"].forEach((s) => { const a = $(s); a.hidden = false; a.href = GIOCO_URL; });
   } else ["#gioco-spot", "#play-sent"].forEach((s) => { const a = $(s); if (a) a.remove(); });
+  // Classifiche del gioco nello spazio del gioco: si caricano solo quando il cliente ci arriva
+  const G_URL = GIOCO && C.gioco.classifica === true && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(C.gioco.url || "") ? C.gioco.url : "";
+  if (G_URL) {
+    const box = $("#gioco-clas"), liste = C.gioco.liste === "settimana" ? ["settimana"] : C.gioco.liste === "sempre" ? ["sempre"] : ["settimana", "sempre"];
+    const TIT = { settimana: "Questa settimana", sempre: "Di sempre" };
+    let dati = null, sch = liste[0];
+    const draw = () => {
+      $("#gioco-clas-tabs").innerHTML = liste.length > 1 ? liste.map((k) => `<button type="button" role="tab" aria-selected="${k === sch}" data-gk="${k}">${TIT[k]}</button>`).join("") : `<span class="gclas__one">${TIT[sch]}</span>`;
+      const l = dati ? dati.liste[sch] || [] : [];
+      $("#gioco-clas-list").innerHTML = !dati ? '<p class="gclas__msg">La classifica non è disponibile in questo momento.</p>'
+        : !l.length ? `<p class="gclas__msg">${sch === "settimana" ? "Nessun punteggio questa settimana: il primo posto è libero!" : "Ancora nessun punteggio."}</p>`
+        : `<ol class="gclas__l">${l.map((r) => `<li><b class="gclas__pos">${r.pos}</b><span class="gclas__chi"><b>${esc(r.nome)}</b><small>${r.scrigni ? r.scrigni + (r.scrigni === 1 ? " scrigno · " : " scrigni · ") : ""}${esc(r.dove)} · ${esc(r.data)}</small></span><b class="gclas__eu">${fmt(r.incasso)}</b></li>`).join("")}</ol>`;
+    };
+    $("#gioco-clas-tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-gk]"); if (b) { sch = b.dataset.gk; draw(); } });
+    box.hidden = false;
+    const carica = () => {
+      const ctl = new AbortController(); setTimeout(() => ctl.abort(), 12000);
+      fetch(G_URL + "?azione=classifica", { signal: ctl.signal }).then((r) => r.json()).then((j) => { if (j && j.ok) dati = j; }).catch(() => {}).then(() => { draw(); });
+    };
+    draw(); $("#gioco-clas-list").innerHTML = '<p class="gclas__msg">Carico la classifica…</p>';
+    if ("IntersectionObserver" in window) { const io = new IntersectionObserver((en) => { if (en.some((x) => x.isIntersecting)) { io.disconnect(); carica(); } }, { rootMargin: "400px" }); io.observe(box); }
+    else carica();
+  }
   const MENU = [];
   const todayOk = (o) => !o.giorni || !o.giorni.length || o.giorni.includes(new Date().getDay());
   const promos = (DATA.promo || []).filter((o) => o.attiva !== false && inRange(o) && (!C.offerteSoloOggi || todayOk(o)));
