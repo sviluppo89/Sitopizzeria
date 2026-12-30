@@ -50,6 +50,9 @@
   const DEMO_OK = new URLSearchParams(location.search).has("prova");
   if (!DEMO_OK) store.del(K.demo);
   $("#demo-box").hidden = !DEMO_OK;
+  // guida e impostazioni avanzate solo per il titolare, con admin.html?aiuto
+  const AIUTO = new URLSearchParams(location.search).has("aiuto");
+  $("#login-adv").hidden = !AIUTO; $("#login-guide").hidden = !AIUTO;
 
   /* ---------- Stato ---------- */
   const S = {

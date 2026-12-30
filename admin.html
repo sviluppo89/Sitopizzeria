@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/admin.css?v=20261230d">
+  <link rel="stylesheet" href="css/admin.css?v=20261230e">
 </head>
 <body>
 
@@ -25,10 +25,10 @@
       <form id="login-form" class="stack">
         <label class="field">
           <span class="field__label">Codice di accesso</span>
-          <input id="login-token" type="password" autocomplete="current-password" placeholder="github_pat_…" required>
+          <input id="login-token" type="password" autocomplete="current-password" placeholder="Il tuo codice" required>
           <span class="field__hint">Lo inserisci una sola volta su questo telefono o computer.</span>
         </label>
-        <details class="advanced">
+        <details class="advanced" id="login-adv" hidden>
           <summary>Impostazioni avanzate</summary>
           <label class="field"><span class="field__label">Proprietario repository</span><input id="login-owner" type="text"></label>
           <label class="field"><span class="field__label">Nome repository</span><input id="login-repo" type="text"></label>
@@ -43,7 +43,7 @@
         <p class="fineprint">In prova puoi esplorare tutto e vedere l'anteprima, ma non puoi pubblicare.</p>
       </div>
 
-      <details class="guide">
+      <details class="guide" id="login-guide" hidden>
         <summary>Come ottengo il codice di accesso?</summary>
         <ol>
           <li>Apri <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a> ed entra con il tuo account GitHub.</li>
@@ -316,8 +316,8 @@
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="js/vendor/qrcode.min.js" defer></script>
-  <script src="js/icons.js?v=20261230d" defer></script>
-  <script src="js/art.js?v=20261230d" defer></script>
-  <script src="js/admin.js?v=20261230d" defer></script>
+  <script src="js/icons.js?v=20261230e" defer></script>
+  <script src="js/art.js?v=20261230e" defer></script>
+  <script src="js/admin.js?v=20261230e" defer></script>
 </body>
 </html>

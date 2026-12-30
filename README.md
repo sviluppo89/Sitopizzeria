@@ -75,3 +75,7 @@ Gli interruttori sono in Area riservata › Negozio › Gioco.
 - L'indirizzo dell'app web va in Area riservata › Negozio › Gioco › Indirizzo della classifica.
 - Quando cambia `Codice.gs`: in Apps Script incollare il nuovo codice, poi Esegui il deployment ›
   Gestisci deployment › modifica › Nuova versione (l'indirizzo resta lo stesso).
+
+### Accesso all'Area riservata
+La pagina di accesso mostra solo il campo del codice. La guida per creare un nuovo codice GitHub
+e le impostazioni avanzate si vedono aprendo `admin.html?aiuto`.
