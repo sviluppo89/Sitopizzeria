@@ -64,7 +64,7 @@
   "avviso": "",
   "offerteSoloOggi": true,
   "gioco": {
-   "attivo": false,
+   "attivo": true,
    "classifica": false,
    "carosello": false,
    "url": "https://script.google.com/macros/s/AKfycbz5tA9KavfRTSjdyujt7k34QdNi42ZXF0TVmJoNfNYjjQ8hHMGZQbYMuYHHk6LYK3ay/exec",
