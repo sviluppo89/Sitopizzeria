@@ -887,3 +887,4 @@ body.is-table:has(#cartbar[hidden]) { padding-bottom: 0; } /* al tavolo senza or
 .gclas__eu { font-weight: 900; white-space: nowrap; }
 .gclas__ev { margin: 0 0 6px; color: var(--red-700, #a3141c); font-weight: 800; font-size: .9rem; }
 .gclas__eu small { font-weight: 700; color: var(--muted); font-size: .75rem; }
+.gioco-share { display: block; width: 100%; margin-top: 10px; min-height: 46px; border-radius: 999px; border: 1.5px solid var(--line, #e6ddd0); background: var(--surface, #fff); color: var(--ink, #1c1a17); font: inherit; font-weight: 800; cursor: pointer; }

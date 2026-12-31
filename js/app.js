@@ -53,6 +53,12 @@
     $("#gioco-spot").hidden = false;
     ["#play-menu", "#play-sent"].forEach((s) => { const a = $(s); a.hidden = false; a.href = GIOCO_URL; });
   } else ["#gioco-spot", "#play-sent"].forEach((s) => { const a = $(s); if (a) a.remove(); });
+  if (GIOCO) $("#gioco-share").addEventListener("click", async () => {
+    const url = location.href.replace(/[?#].*$/, "").replace(/[^/]*$/, "") + "gioco/";
+    const dati = { title: "Laura, pedala!", text: "Gioca a «Laura, pedala!» di Pizzeria Pallone: quanti palleuro fai?", url };
+    try { if (navigator.share) { await navigator.share(dati); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+    try { await navigator.clipboard.writeText(url); siteToast("Link del gioco copiato: mandalo a chi vuoi"); } catch { prompt("Copia il link del gioco:", url); }
+  });
   // Classifiche del gioco nello spazio del gioco: si caricano solo quando il cliente ci arriva
   const G_URL = GIOCO && C.gioco.classifica === true && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(C.gioco.url || "") ? C.gioco.url : "";
   if (G_URL) {
@@ -70,13 +76,17 @@
     };
     $("#gioco-clas-tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-gk]"); if (b) { sch = b.dataset.gk; draw(); } });
     box.hidden = false;
+    // l'ultima classifica vista resta sul telefono: si mostra subito e poi si aggiorna
+    const MEM = "lauraClasMem";
+    try { const m = JSON.parse(localStorage[MEM] || "null"); if (m && m.ok && m.liste) dati = m; } catch { /* niente */ }
     const carica = () => {
       const ctl = new AbortController(); setTimeout(() => ctl.abort(), 12000);
-      fetch(G_URL + "?azione=classifica", { signal: ctl.signal }).then((r) => r.json()).then((j) => { if (j && j.ok) dati = j; }).catch(() => {}).then(() => { draw(); });
+      fetch(G_URL + "?azione=classifica", { signal: ctl.signal }).then((r) => r.json())
+        .then((j) => { if (j && j.ok) { dati = j; try { localStorage[MEM] = JSON.stringify(j); } catch { /* niente */ } } }).catch(() => {}).then(() => { draw(); });
     };
-    draw(); $("#gioco-clas-list").innerHTML = '<p class="gclas__msg">Carico la classifica…</p>';
-    if ("IntersectionObserver" in window) { const io = new IntersectionObserver((en) => { if (en.some((x) => x.isIntersecting)) { io.disconnect(); carica(); } }, { rootMargin: "400px" }); io.observe(box); }
-    else carica();
+    draw(); if (!dati) $("#gioco-clas-list").innerHTML = '<p class="gclas__msg">Carico la classifica…</p>';
+    // si scarica poco dopo l'apertura del menù, senza rallentarlo
+    (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(carica, { timeout: 3000 });
   }
   const MENU = [];
   const todayOk = (o) => !o.giorni || !o.giorni.length || o.giorni.includes(new Date().getDay());

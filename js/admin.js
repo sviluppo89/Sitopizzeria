@@ -1336,6 +1336,7 @@
     if (clasTab === "eventi") return clasBody(tabs + eventiHtml() + piede);
     clasBody(tabs + `
       <p class="muted">«Togli» nasconde il punteggio a tutti, senza cancellarlo dal Foglio: chi viene dopo sale di una posizione. «Rimetti» lo fa tornare. Vale anche per le classifiche degli eventi.</p>
+      ${clasRows.length ? `<button type="button" class="btn btn--danger-ghost btn--block" id="clas-azzera">Azzera la classifica</button>` : ""}
       ${clasRows.length ? `<ul class="clas-list">${clasRows.map((r) => `
         <li class="clas-row${r.nascosto ? " is-off" : ""}">
           <span class="clas-row__txt"><b>${esc(r.nome)}</b>
@@ -1409,9 +1410,20 @@
   });
 
   $("#clas-body").addEventListener("click", async (e) => {
+    if (e.target.closest("#clas-azzera")) {
+      $("#clas").close();
+      const ok = await ask("Azzerare la classifica?", `Spariscono tutti i ${clasRows.length} punteggi, dalla classifica e dalla tabella. Per sicurezza lo script ne conserva una copia in una scheda «Archivio» del Foglio Google.`, "Azzera");
+      const sicuro = ok && (prompt("Per confermare scrivi AZZERA") || "").trim().toUpperCase() === "AZZERA";
+      $("#clas").showModal();
+      if (!sicuro) { if (ok) toast("Classifica non azzerata"); return; }
+      const j = await clasCall({ azione: "azzera", codice: store.get(K_CLAS, "") });
+      if (!j.ok) { if (j.errore === "codice") { store.del(K_CLAS); return clasLogin(CLAS_ERR.codice, false); } return toast(clasErr(j), true); }
+      toast(`Classifica azzerata: ${j.tolti} punteggi tolti`);
+      return clasLoad();
+    }
     if (e.target.closest("#clas-forget")) { store.del(K_CLAS); toast("Codice di gestione tolto da questo telefono"); return clasLoad(); }
     const t = e.target.closest("[data-clas-tab]");
-    if (t) { clasTab = t.dataset.clasTab; $("#clas-title").textContent = clasTab === "eventi" ? "Eventi a premi" : "Classifica"; if (clasTab === "eventi") return eventiLoad(); return clasRender(); }
+    if (t) { clasTab = t.dataset.clasTab; $("#clas-title").textContent = clasTab === "eventi" ? "Eventi" : "Classifica"; if (clasTab === "eventi") return eventiLoad(); return clasRender(); }
     if (e.target.closest("#ev-nuovo")) { clasEvEdit = {}; return clasRender(); }
     if (e.target.closest("#ev-annulla")) { clasEvEdit = null; return clasRender(); }
     const ev = e.target.closest("[data-ev]");
@@ -1450,7 +1462,7 @@
     r.nascosto = fai === "togli"; clasRender();
     toast(fai === "togli" ? "Punteggio tolto dalla classifica" : "Punteggio rimesso in classifica");
   });
-  const apriClas = (tab) => { clasTab = tab; clasEvEdit = null; $("#clas-title").textContent = tab === "eventi" ? "Eventi a premi" : "Classifica"; $("#clas").showModal(); clasLoad(); };
+  const apriClas = (tab) => { clasTab = tab; clasEvEdit = null; $("#clas-title").textContent = tab === "eventi" ? "Eventi" : "Classifica"; $("#clas").showModal(); clasLoad(); };
   $("#clas-open").addEventListener("click", () => apriClas("punti"));
   $("#ev-open").addEventListener("click", () => apriClas("eventi"));
   $("#clas-reload").addEventListener("click", () => (clasTab === "eventi" && store.get(K_CLAS, "") ? eventiLoad() : clasLoad()));

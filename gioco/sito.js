@@ -19,6 +19,16 @@
     rigioca.after(a);
   }
 
+  // «Torna al menù» in pausa e nella schermata iniziale
+  const torna = (dopo, id) => {
+    if (!dopo || el(id)) return;
+    const a = document.createElement('a');
+    a.className = 'btn alt'; a.id = id; a.href = MENU; a.textContent = 'Torna al menù';
+    dopo.after(a);
+  };
+  torna(el('bEsci'), 'bMenuPausa');
+  torna(el('rec') || el('bGo'), 'bMenuHome');
+
   const SITO = (window.SITO = { attivo: false, classifica: false });
   fetch('../data/menu.json', { cache: 'no-store' })
     .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))

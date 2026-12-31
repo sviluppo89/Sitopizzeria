@@ -47,17 +47,34 @@
       } catch (e) { return { errore: NON_RISPONDE }; }
       if (!j || !j.ok) return { errore: (j && j.errore && j.errore.length > 12 ? j.errore : 'Non sono riuscito a salvare: riprova.') };
       ultimo = { id: j.id, risposta: j };
+      ultimaLista = { ok: true, liste: j.liste, evento: j.evInfo || null };
+      try { localStorage[MEM] = JSON.stringify(ultimaLista); } catch (e) { /* niente */ }
       try { sessionStorage.lauraUltimo = JSON.stringify({ id: j.id }); } catch (e) { /* niente */ }
       setTimeout(mostraVedi, 0);
       return j.evento ? { settimana: j.settimana, sempre: j.sempre, evento: j.evento } : { settimana: j.settimana, sempre: j.sempre };
     },
   });
 
+  /* ---------- classifica in memoria: si mostra subito, poi si aggiorna ---------- */
+  const MEM = 'lauraClasMem';
+  let ultimaLista = null, inCorso = null;
+  try { ultimaLista = JSON.parse(localStorage[MEM] || 'null'); } catch (e) { ultimaLista = null; }
+  function scarica() {
+    if (inCorso) return inCorso;
+    inCorso = chiama(null, 'azione=classifica').then((j) => {
+      if (!j || !j.ok) throw new Error('classifica');
+      ultimaLista = j; try { localStorage[MEM] = JSON.stringify(j); } catch (e) { /* niente */ }
+      return j;
+    }).finally(() => { setTimeout(() => { inCorso = null; }, 0); });
+    return inCorso;
+  }
+
   /* ---------- accensione (la chiama sito.js con la configurazione dell'admin) ---------- */
   window.lauraClassificaAccendi = (g) => {
     if (!g || g.classifica !== true || !URL_OK.test(g.url || '')) { api.attiva = false; return; }
     CFG.url = g.url; CFG.liste = g.liste || 'entrambe';
     api.attiva = true;
+    scarica().catch(() => {}); // si prepara mentre il giocatore guarda la schermata iniziale
     const go = el('bGo');
     if (go && !el('bClas')) {
       const b = document.createElement('button');
@@ -90,17 +107,17 @@
     }
     s.hidden = false;
     scheda = LISTE()[0];
-    dati = null;
-    disegna(s, 'Carico la classifica…');
+    dati = ultimaLista && ultimaLista.liste ? ultimaLista : null;
+    if (ris && ris.liste) dati = { ...(dati || {}), liste: ris.liste, evento: ris.evInfo || (dati && dati.evento) || null }; // appena salvato: subito la classifica aggiornata
+    disegna(s, dati ? '' : 'Carico la classifica…');
+    if (ris && ris.liste) return; // dopo il salvataggio la risposta ha già la classifica aggiornata
     try {
-      const j = await chiama(null, 'azione=classifica');
-      if (!j || !j.ok) throw 0;
+      const j = await scarica();
+      if (s.hidden) return;
       dati = j;
-      if (ris && ris.evInfo && !j.evento) dati.evento = ris.evInfo; // l'evento appena chiuso non cambia la vista di chi ha appena salvato
       disegna(s);
     } catch (x) {
-      if (ris && ris.liste) { dati = { liste: ris.liste, evento: ris.evInfo || null }; disegna(s); }
-      else disegna(s, NON_RISPONDE);
+      if (!dati) disegna(s, NON_RISPONDE); // se c'è l'ultima classifica vista, resta quella
     }
   }
   function disegna(s, msg) {

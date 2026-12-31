@@ -53,6 +53,7 @@ function doPost(e) {
       case 'lista': return json_(gestione_(b, function () { return { ok: true, righe: lista_(), foglio: foglio_().getParent().getUrl() }; }));
       case 'togli': return json_(gestione_(b, function () { return nascondi_(b.id, true); }));
       case 'rimetti': return json_(gestione_(b, function () { return nascondi_(b.id, false); }));
+      case 'azzera': return json_(gestione_(b, function () { return azzera_(); }));
       case 'eventi': return json_(gestione_(b, function () { return eventiAdmin_(); }));
       case 'evento-salva': return json_(gestione_(b, function () { return eventoSalva_(b); }));
       case 'evento-termina': return json_(gestione_(b, function () { return eventoTermina_(b.codiceEvento); }));
@@ -365,6 +366,22 @@ function nascondi_(id, si) {
     }
   }
   return { ok: false, errore: 'non-trovata' };
+}
+
+// Azzera: svuota la tabella dei punteggi. Prima ne mette una copia in una scheda «Archivio …»
+// dello stesso Foglio (la si può eliminare a mano quando non serve più).
+function azzera_() {
+  var sh = foglio_();
+  var n = sh.getLastRow() - 1;
+  if (n < 1) return { ok: true, tolti: 0 };
+  var valori = sh.getRange(1, 1, n + 1, INTESTAZIONE.length).getValues();
+  var nome = 'Archivio ' + Utilities.formatDate(new Date(), FUSO, 'dd-MM-yyyy HH.mm');
+  var ss = libro_();
+  var arch = ss.getSheetByName(nome) || ss.insertSheet(nome);
+  arch.getRange(1, 1, valori.length, INTESTAZIONE.length).setValues(valori);
+  sh.deleteRows(2, n);
+  CacheService.getScriptCache().remove('classifica');
+  return { ok: true, tolti: n, archivio: nome };
 }
 
 /* ----------------------------- foglio ----------------------------- */
