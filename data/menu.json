@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "aggiornato": "2026-12-31T00:34:20.063Z",
+ "aggiornato": "2026-12-31T09:31:49.537Z",
  "info": {
   "nome": "Pizzeria Pallone",
   "sottotitolo": "Pizza da asporto e a domicilio a Casapulla",
@@ -68,7 +68,7 @@
    "classifica": true,
    "carosello": true,
    "url": "https://script.google.com/macros/s/AKfycbz5tA9KavfRTSjdyujt7k34QdNi42ZXF0TVmJoNfNYjjQ8hHMGZQbYMuYHHk6LYK3ay/exec",
-   "liste": "entrambe",
+   "liste": "sempre",
    "soloLink": false,
    "password": ""
   }
