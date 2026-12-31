@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/admin.css?v=20261230f">
+  <link rel="stylesheet" href="css/admin.css?v=20261231a">
 </head>
 <body>
 
@@ -119,25 +119,6 @@
           </div>
 
           <div class="panel">
-            <div class="panel__head"><h2>Gioco «Laura, pedala!»</h2></div>
-            <label class="switchrow"><span><b>Mostra il gioco</b><small>Spento: il sito non nomina il gioco e chi apre il suo link torna al menù.</small></span><input type="checkbox" class="switch" data-k="gioco.attivo" data-off></label>
-            <label class="switchrow"><span><b>Mostra la classifica</b><small>Spenta: niente «Salva in classifica» e nessun dato inviato. I punteggi già salvati restano.</small></span><input type="checkbox" class="switch" data-k="gioco.classifica" data-off></label>
-            <label class="switchrow"><span><b>Locandina nel carosello</b><small>Aggiunge «Laura, pedala!» in fondo al carosello delle offerte, in cima al sito.</small></span><input type="checkbox" class="switch" data-k="gioco.carosello" data-off></label>
-            <label class="field"><span class="field__label">Classifiche da mostrare</span>
-              <select data-k="gioco.liste" data-def="entrambe">
-                <option value="entrambe">Questa settimana e Di sempre</option>
-                <option value="settimana">Solo Questa settimana</option>
-                <option value="sempre">Solo Di sempre</option>
-              </select>
-              <span class="field__hint">Valgono nel gioco e nello spazio del gioco sul sito.</span></label>
-            <details class="advanced">
-              <summary>Indirizzo della classifica</summary>
-              <label class="field"><span class="field__label">Indirizzo dell'app web Google</span><input type="url" data-k="gioco.url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false"><span class="field__hint">Lo inserisce chi configura la classifica. Senza questo la classifica non compare.</span></label>
-            </details>
-            <button type="button" class="btn btn--light btn--block" id="clas-open">Gestisci classifica</button>
-          </div>
-
-          <div class="panel">
             <div class="panel__head"><h2>Avviso in cima al sito</h2></div>
             <label class="field"><span class="field__label">Testo dell'avviso <small>(lascia vuoto per non mostrarlo)</small></span><textarea rows="2" data-k="avviso" placeholder="Es. Lunedì 24 chiusi per ferie"></textarea></label>
           </div>
@@ -180,6 +161,49 @@
       </section>
 
       <!-- Altro -->
+      <section class="view" id="view-gioco" data-title="Gioco" hidden>
+        <form id="gioco-form" class="stack" novalidate>
+          <div class="panel">
+            <div class="panel__head"><h2>Gioco «Laura, pedala!»</h2></div>
+            <label class="switchrow"><span><b>Gioco</b><small>Spento: il sito non nomina il gioco e chi apre il suo link torna al menù. I punteggi restano.</small></span><input type="checkbox" class="switch" data-k="gioco.attivo" data-off></label>
+            <label class="switchrow"><span><b>Classifica</b><small>Spenta: niente «Salva in classifica» e nessun dato inviato. I punteggi già salvati restano.</small></span><input type="checkbox" class="switch" data-k="gioco.classifica" data-off></label>
+            <label class="switchrow"><span><b>Solo con il link</b><small>Il gioco funziona ma il menù non lo mostra: ci arriva solo chi ha il link che condividi tu.</small></span><input type="checkbox" class="switch" data-k="gioco.soloLink" data-off></label>
+            <label class="switchrow"><span><b>Locandina nel carosello</b><small>Aggiunge «Laura, pedala!» in fondo al carosello delle offerte, in cima al sito.</small></span><input type="checkbox" class="switch" data-k="gioco.carosello" data-off></label>
+            <label class="field"><span class="field__label">Classifiche da mostrare</span>
+              <select data-k="gioco.liste" data-def="entrambe">
+                <option value="entrambe">Questa settimana e Di sempre</option>
+                <option value="settimana">Solo Questa settimana</option>
+                <option value="sempre">Solo Di sempre</option>
+              </select>
+              <span class="field__hint">Valgono nel gioco e nello spazio del gioco sul sito.</span></label>
+            <details class="advanced">
+              <summary>Indirizzo della classifica</summary>
+              <label class="field"><span class="field__label">Indirizzo dell'app web Google</span><input type="url" data-k="gioco.url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false"><span class="field__hint">Lo inserisce chi configura la classifica. Senza questo la classifica non compare.</span></label>
+            </details>
+            <div class="field">
+              <span class="field__label">Password per giocare <small>(facoltativa)</small></span>
+              <p class="field__hint" id="pass-state"></p>
+              <div class="pass-row">
+                <input type="text" id="pass-new" placeholder="Nuova password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Nuova password per giocare">
+                <button type="button" class="btn btn--light btn--sm" id="pass-set">Imposta</button>
+              </div>
+              <button type="button" class="btn btn--ghost btn--sm" id="pass-off" hidden>Togli la password</button>
+              <span class="field__hint">Si chiede una volta sola su ogni telefono. Nel sito resta solo una versione cifrata: la password non si legge.</span>
+            </div>
+            <div class="qr-card qr-card--gioco">
+              <b>QR del gioco</b>
+              <small>Porta dritto al gioco. Funziona solo con il gioco acceso.</small>
+              <div class="qr" id="qr-gioco"></div>
+              <button class="btn btn--light btn--sm" type="button" id="qr-gioco-download">Scarica</button>
+            </div>
+            <div class="btnrow">
+              <button type="button" class="btn btn--light" id="gioco-share">Condividi il link del gioco</button>
+              <button type="button" class="btn btn--light" id="clas-open">Gestisci classifica</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
       <section class="view" id="view-more" data-title="Altro" hidden>
         <div class="panel">
           <div class="panel__head"><h2>Pubblicazione</h2></div>
@@ -246,6 +270,9 @@
       </button>
       <button type="button" class="tab" data-view="shop">
         <i data-icon="store"></i><span>Negozio</span>
+      </button>
+      <button type="button" class="tab" data-view="gioco">
+        <i data-icon="bike"></i><span>Gioco</span>
       </button>
       <button type="button" class="tab" data-view="more">
         <i data-icon="more"></i><span>Altro</span>
@@ -316,8 +343,8 @@
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="js/vendor/qrcode.min.js" defer></script>
-  <script src="js/icons.js?v=20261230f" defer></script>
-  <script src="js/art.js?v=20261230f" defer></script>
-  <script src="js/admin.js?v=20261230f" defer></script>
+  <script src="js/icons.js?v=20261231a" defer></script>
+  <script src="js/art.js?v=20261231a" defer></script>
+  <script src="js/admin.js?v=20261231a" defer></script>
 </body>
 </html>

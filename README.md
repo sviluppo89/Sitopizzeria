@@ -51,28 +51,35 @@ Il gioco sta nella cartella `gioco/`: `index.html` e `img/` vengono dall'artefat
 https://claude.ai/artifact/JmdqLSzNTkuynQ87gesivP e **non si modificano**.
 I collegamenti con il sito stanno in file separati:
 
-- `gioco/sito.css` e `gioco/sito.js`: gioco acceso o spento (spento = si torna al menù),
-  «Ordina una pizza» a fine partita e, dalla fase 2, la classifica.
+- `gioco/sito.css` e `gioco/sito.js`: gioco acceso o spento (spento = si torna al menù), password per giocare
+  (facoltativa, nel menù c'è solo la sua impronta SHA-256) e «Ordina una pizza» a fine partita.
+- `gioco/classifica.js`: definisce `window.lauraClassifica` (`attiva`, `posizione(punti)`, `salva({nome,punti,pizze,livello,dove})`),
+  il pulsante «Classifica» sotto «Si parte» e la schermata con i primi 10 (riga del giocatore evidenziata).
 
-Nel gioco si aggiungono solo due righe:
+Nel gioco si aggiungono solo queste righe:
 
 ```html
 <link rel="stylesheet" href="sito.css">      <!-- nel <head>, dopo il link ai font -->
-<script src="sito.js"></script>              <!-- in fondo, prima di </body> -->
+<script src="classifica.js"></script>        <!-- in fondo, prima di </body> -->
+<script src="sito.js"></script>
 ```
 
 **«Aggiorna il gioco»**: riprendere `index.html` e tutta `img/` dal link (togliendo le immagini
-che non ci sono più), rimettere le due righe, provare tutto da telefono (gioco acceso e spento,
-fine partita, «Ordina una pizza», classifica) e chiedere l'ok prima di pubblicare.
-Gli interruttori sono in Area riservata › Negozio › Gioco.
+che non ci sono più), rimettere le righe, provare tutto da telefono (gioco acceso e spento,
+classifica accesa e spenta, salvataggio, evento, Foglio giù, password) e chiedere l'ok prima di pubblicare.
+I punteggi stanno nel Foglio Google: aggiornare il gioco non li tocca.
+Tutto si gestisce in Area riservata › scheda **Gioco** (interruttori, solo con il link, password, QR, gestisci classifica ed eventi).
 
 ### Classifica (Foglio Google)
 
-- `classifica/Codice.gs` e `classifica/appsscript.json`: lo script dell'app web Google che salva i punteggi
-  nel Foglio «Classifica «Laura, pedala!»» (creato dallo script al primo uso). Nessun segreto in questi file.
-- Il codice di gestione (per Togli/Rimetti) è salvato nello script solo come impronta SHA-256,
-  e sul telefono del titolare (Area riservata › Negozio › Gestisci classifica). Non è il codice GitHub.
-- L'indirizzo dell'app web va in Area riservata › Negozio › Gioco › Indirizzo della classifica.
+- `classifica/Codice.gs` e `classifica/appsscript.json`: lo script dell'app web Google. Schede del Foglio:
+  «Punteggi» (data, nickname, palleuro, pizze d'oro, livello, dove è arrivato, settimana, nascosto, codice partita,
+  secondi di partita) ed «Eventi». Nessun segreto in questi file.
+- Lo script controlla nickname (2–16 caratteri, parolacce, insulti, telefono, email), punteggi (1–1500, possibili
+  nella durata della partita) e doppioni. Gli eventi si attivano e finiscono secondo l'ora di Google (ora italiana).
+- Il codice di gestione (Togli/Rimetti ed eventi) è salvato nello script solo come impronta SHA-256,
+  e sul telefono del titolare. Non è il codice GitHub.
+- L'indirizzo dell'app web va in Area riservata › Gioco › Indirizzo della classifica.
 - Quando cambia `Codice.gs`: in Apps Script incollare il nuovo codice, poi Esegui il deployment ›
   Gestisci deployment › modifica › Nuova versione (l'indirizzo resta lo stesso).
 

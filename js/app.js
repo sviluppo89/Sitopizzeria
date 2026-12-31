@@ -44,8 +44,10 @@
   const day = (d) => new Date(d + "T00:00:00"); // data locale, non UTC
   const inRange = (o) => (!o.dal || day(o.dal) <= today0) && (!o.al || day(o.al) >= today0);
   const ORDERS_ON = TABLE || !C.ordini || C.ordini.attivi !== false; // al tavolo si ordina sempre a voce
-  // Gioco «Laura, pedala!»: inviti e locandina solo se acceso dall'admin
-  const GIOCO = !!(C.gioco && C.gioco.attivo === true);
+  // Gioco «Laura, pedala!»: inviti, scheda e locandina solo se acceso dall'admin
+  // («solo con il link»: il gioco funziona ma il sito non lo mostra; lo raggiunge chi ha il link)
+  const GIOCO_ON = !!(C.gioco && C.gioco.attivo === true);
+  const GIOCO = GIOCO_ON && C.gioco.soloLink !== true;
   const GIOCO_URL = TABLE ? "gioco/?tavolo" : "gioco/";
   if (GIOCO) {
     $("#gioco-spot").hidden = false;
@@ -55,14 +57,16 @@
   const G_URL = GIOCO && C.gioco.classifica === true && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(C.gioco.url || "") ? C.gioco.url : "";
   if (G_URL) {
     const box = $("#gioco-clas"), liste = C.gioco.liste === "settimana" ? ["settimana"] : C.gioco.liste === "sempre" ? ["sempre"] : ["settimana", "sempre"];
-    const TIT = { settimana: "Questa settimana", sempre: "Di sempre" };
     let dati = null, sch = liste[0];
     const draw = () => {
-      $("#gioco-clas-tabs").innerHTML = liste.length > 1 ? liste.map((k) => `<button type="button" role="tab" aria-selected="${k === sch}" data-gk="${k}">${TIT[k]}</button>`).join("") : `<span class="gclas__one">${TIT[sch]}</span>`;
-      const l = dati ? dati.liste[sch] || [] : [];
-      $("#gioco-clas-list").innerHTML = !dati ? '<p class="gclas__msg">La classifica non è disponibile in questo momento.</p>'
-        : !l.length ? `<p class="gclas__msg">${sch === "settimana" ? "Nessun punteggio questa settimana: il primo posto è libero!" : "Ancora nessun punteggio."}</p>`
-        : `<ol class="gclas__l">${l.map((r0) => ({ ...r0, pos: Number(r0.pos) | 0, scrigni: Number(r0.scrigni) | 0, incasso: Number(r0.incasso) || 0 })).map((r) => `<li><b class="gclas__pos">${r.pos}</b><span class="gclas__chi"><b>${esc(r.nome)}</b><small>${r.scrigni ? r.scrigni + (r.scrigni === 1 ? " scrigno · " : " scrigni · ") : ""}${esc(r.dove)} · ${esc(r.data)}</small></span><b class="gclas__eu">${fmt(r.incasso)}</b></li>`).join("")}</ol>`;
+      const ev = dati && dati.evento;
+      const TIT = { settimana: ev ? String(ev.nome) : "Questa settimana", sempre: "Di sempre" };
+      $("#gioco-clas-tabs").innerHTML = liste.length > 1 ? liste.map((k) => `<button type="button" role="tab" aria-selected="${k === sch}" data-gk="${k}">${esc(TIT[k])}</button>`).join("") : `<span class="gclas__one">${esc(TIT[sch])}</span>`;
+      const l = !dati ? [] : sch === "settimana" ? (ev ? dati.liste.evento : dati.liste.settimana) || [] : dati.liste.sempre || [];
+      $("#gioco-clas-list").innerHTML = (ev && sch === "settimana" ? `<p class="gclas__ev">Evento in corso: finisce il ${esc(ev.fineTesto || "")}</p>` : "")
+        + (!dati ? '<p class="gclas__msg">La classifica non è disponibile in questo momento.</p>'
+        : !l.length ? `<p class="gclas__msg">${sch === "settimana" ? (ev ? "Nessun punteggio nell’evento: il primo posto è libero!" : "Nessun punteggio questa settimana: il primo posto è libero!") : "Ancora nessun punteggio."}</p>`
+        : `<ol class="gclas__l">${l.map((r0) => ({ ...r0, pos: Number(r0.pos) | 0, pizze: Number(r0.pizze) | 0, punti: Number(r0.punti) | 0 })).map((r) => `<li><b class="gclas__pos">${r.pos}</b><span class="gclas__chi"><b>${esc(r.nome)}</b><small>${r.pizze ? "★".repeat(Math.min(3, r.pizze)) + " · " : ""}${esc(r.dove)} · ${esc(r.data)}</small></span><b class="gclas__eu">${r.punti} <small>palleuro</small></b></li>`).join("")}</ol>`);
     };
     $("#gioco-clas-tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-gk]"); if (b) { sch = b.dataset.gk; draw(); } });
     box.hidden = false;

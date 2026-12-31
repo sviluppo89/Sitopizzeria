@@ -266,6 +266,7 @@
     $("#view-title").textContent = $("#view-" + v).dataset.title;
     scrollTo(0, 0);
     if (v === "more") renderQR();
+    if (v === "gioco") renderQRGioco();
   }
   function renderAll() { renderMenu(); renderPromo(); renderSconti(); renderShop(); updateStatus(); }
 
@@ -622,16 +623,17 @@
 
   function renderShop() {
     const info = S.draft.info;
-    $$("#shop-form [data-k]").forEach((el) => {
+    $$("#shop-form [data-k], #gioco-form [data-k]").forEach((el) => {
       const v = getPath(info, el.dataset.k);
       if (el.type === "checkbox") el.checked = "off" in el.dataset ? v === true : v !== false; // data-off: spento se manca
       else if (el.dataset.type === "money") el.value = moneyInput(v);
       else el.value = v ?? el.dataset.def ?? "";
     });
+    renderPass();
     $("#hours-on").checked = !!info.orari;
     renderHours();
   }
-  $("#shop-form").addEventListener("input", (e) => {
+  const onInfoInput = (e) => {
     const el = e.target; if (!el.dataset.k) return;
     let v;
     if (el.type === "checkbox") v = el.checked;
@@ -643,8 +645,11 @@
     else v = el.value;
     setPath(S.draft.info, el.dataset.k, v);
     saveDraft();
+  };
+  ["#shop-form", "#gioco-form"].forEach((f) => {
+    $(f).addEventListener("input", onInfoInput);
+    $(f).addEventListener("change", (e) => { if (e.target.dataset.k) { e.target.dispatchEvent(new Event("input", { bubbles: true })); } });
   });
-  $("#shop-form").addEventListener("change", (e) => { if (e.target.dataset.k) { e.target.dispatchEvent(new Event("input", { bubbles: true })); } });
 
   // Orari
   const DEFAULT_HOURS = () => Object.fromEntries(DAYS.map(([d]) => [d, [["18:30", "23:30"]]]));
@@ -1222,6 +1227,17 @@
     make($("#qr"), base);
     make($("#qr-table"), base.replace(/[?#].*$/, "") + "?tavolo");
   }
+  // QR solo del gioco (scheda Gioco)
+  const giocoUrl = () => siteUrl().replace(/[?#].*$/, "").replace(/\/?$/, "/") + "gioco/";
+  function renderQRGioco() {
+    const box = $("#qr-gioco"); box.innerHTML = "";
+    if (!window.QRCode) { box.textContent = "QR non disponibile senza connessione."; return; }
+    new window.QRCode(box, { text: giocoUrl(), width: 400, height: 400, colorDark: "#0b4d2c", colorLight: "#ffffff", correctLevel: window.QRCode.CorrectLevel.M });
+  }
+  $("#qr-gioco-download").addEventListener("click", () => {
+    const cv = $("#qr-gioco canvas"); if (!cv) return;
+    const a = document.createElement("a"); a.href = cv.toDataURL("image/png"); a.download = "qr-gioco-laura-pedala.png"; a.click();
+  });
   $("#site-url").addEventListener("change", (e) => { store.set(K.site, e.target.value.trim()); renderQR(); });
   $("#qr-table-download").addEventListener("click", () => {
     const cv = $("#qr-table canvas"); if (!cv) return;
@@ -1303,32 +1319,123 @@
       if (j.errore === "codice" || j.errore === "nessun-codice") { store.del(K_CLAS); return clasLogin(j.errore === "codice" ? CLAS_ERR.codice : "", j.errore === "nessun-codice"); }
       return clasBody(`<div class="panel"><p class="clas-msg">${esc(clasErr(j))}</p></div>`);
     }
-    clasRows = (j.righe || []).map((r) => ({ ...r, incasso: Number(r.incasso) || 0, scrigni: Number(r.scrigni) | 0 }));
+    clasRows = (j.righe || []).map((r) => ({ ...r, punti: Number(r.punti) | 0, pizze: Number(r.pizze) | 0 }));
     clasFoglio = /^https:\/\/docs\.google\.com\//.test(j.foglio || "") ? j.foglio : "";
     clasRender();
   }
+  let clasTab = "punti", clasEv = null, clasEvEdit = null;
+  const pal = (v) => `${Number(v) | 0} palleuro`;
+  const stelle = (n) => (n ? "★".repeat(Math.min(3, n | 0)) + " · " : "");
   function clasRender() {
-    const soldi = (v) => fmt(v);
-    clasBody(`
-      <p class="muted">«Togli» nasconde il punteggio a tutti, senza cancellarlo dal Foglio: chi viene dopo sale di una posizione. «Rimetti» lo fa tornare.</p>
+    const tabs = `<div class="clas-tabs" role="tablist">
+      <button type="button" role="tab" aria-selected="${clasTab === "punti"}" data-clas-tab="punti">Punteggi</button>
+      <button type="button" role="tab" aria-selected="${clasTab === "eventi"}" data-clas-tab="eventi">Eventi</button></div>`;
+    const piede = `${clasFoglio ? `<a class="btn btn--ghost btn--block" href="${esc(clasFoglio)}" target="_blank" rel="noopener">Apri il Foglio Google</a>` : ""}
+      <button type="button" class="btn btn--ghost btn--block" id="clas-forget">Dimentica il codice su questo telefono</button>`;
+    if (clasTab === "eventi") return clasBody(tabs + eventiHtml() + piede);
+    clasBody(tabs + `
+      <p class="muted">«Togli» nasconde il punteggio a tutti, senza cancellarlo dal Foglio: chi viene dopo sale di una posizione. «Rimetti» lo fa tornare. Vale anche per le classifiche degli eventi.</p>
       ${clasRows.length ? `<ul class="clas-list">${clasRows.map((r) => `
         <li class="clas-row${r.nascosto ? " is-off" : ""}">
           <span class="clas-row__txt"><b>${esc(r.nome)}</b>
-            <small>${soldi(r.incasso)} · ${r.scrigni ? r.scrigni + (r.scrigni === 1 ? " scrigno" : " scrigni") + " · " : ""}${esc(r.dove)} · ${esc(r.data)}</small>
+            <small>${pal(r.punti)} · ${stelle(r.pizze)}${esc(r.dove)} · ${esc(r.data)}</small>
             ${r.nascosto ? '<span class="tag tag--off">Tolto</span>' : ""}</span>
           <button type="button" class="btn btn--sm ${r.nascosto ? "btn--light" : "btn--danger-ghost"}" data-clas-id="${esc(r.id)}" data-clas-do="${r.nascosto ? "rimetti" : "togli"}">${r.nascosto ? "Rimetti" : "Togli"}</button>
         </li>`).join("")}</ul>` : '<div class="panel"><p class="muted">Ancora nessun punteggio salvato.</p></div>'}
-      ${clasFoglio ? `<a class="btn btn--ghost btn--block" href="${esc(clasFoglio)}" target="_blank" rel="noopener">Apri il Foglio Google</a>` : ""}
-      <button type="button" class="btn btn--ghost btn--block" id="clas-forget">Dimentica il codice su questo telefono</button>`);
+      ${piede}`);
   }
+
+  /* ---------- Eventi: classifica a tempo, controllata dallo script (ora italiana) ---------- */
+  const STATO = { futuro: "In programma", attivo: "In corso", finito: "Finito" };
+  function eventiHtml() {
+    if (!clasEv) return '<p class="muted">Carico gli eventi…</p>';
+    if (clasEv.errore) return `<div class="panel"><p class="clas-msg">${esc(clasEv.errore)}</p></div>`;
+    const e = clasEvEdit;
+    const form = e ? `<form class="panel ev-form" id="ev-form" novalidate>
+        <h3>${e.codice ? "Modifica evento" : "Nuovo evento"}</h3>
+        <label class="field"><span class="field__label">Nome dell'evento <small>(massimo 24 caratteri)</small></span><input type="text" id="ev-nome" maxlength="24" value="${esc(e.nome || "")}" required></label>
+        <label class="field"><span class="field__label">Inizio (ora italiana)</span><input type="datetime-local" id="ev-ini" value="${esc(e.inizio || "")}" required></label>
+        <label class="field"><span class="field__label">Fine (ora italiana)</span><input type="datetime-local" id="ev-fin" value="${esc(e.fine || "")}" required></label>
+        <p class="clas-msg" id="ev-err" role="alert" hidden></p>
+        <div class="btnrow"><button type="button" class="btn btn--ghost" id="ev-annulla">Annulla</button><button class="btn btn--primary" type="submit">${e.codice ? "Salva modifiche" : "Crea"}</button></div>
+      </form>` : `<button type="button" class="btn btn--primary btn--block" id="ev-nuovo">Crea un evento</button>`;
+    const card = (v) => `<div class="ev-card">
+        <div class="ev-card__head"><b>${esc(v.nome)}</b><span class="tag${v.stato === "attivo" ? "" : " tag--off"}">${STATO[v.stato] || ""}</span></div>
+        <small>Dal ${esc(v.inizioTesto)} al ${esc(v.fineTesto)}</small>
+        ${v.stato !== "finito" ? `<div class="btnrow">
+          <button type="button" class="btn btn--light btn--sm" data-ev="modifica" data-ev-id="${esc(v.codice)}">Modifica</button>
+          <button type="button" class="btn btn--light btn--sm" data-ev="termina" data-ev-id="${esc(v.codice)}">Termina ora</button>
+          <button type="button" class="btn btn--danger-ghost btn--sm" data-ev="elimina" data-ev-id="${esc(v.codice)}">Elimina</button></div>` : ""}
+      </div>`;
+    const passato = (v) => `<div class="ev-card">
+        <div class="ev-card__head"><b>${esc(v.nome)}</b><button type="button" class="btn btn--danger-ghost btn--sm" data-ev="elimina" data-ev-id="${esc(v.codice)}">Elimina</button></div>
+        <small>Dal ${esc(v.inizioTesto)} al ${esc(v.fineTesto)}</small>
+        ${(v.classifica || []).length ? `<ol>${v.classifica.map((r) => `<li><b>${esc(r.nome)}</b> · ${pal(r.punti)} · ${stelle(r.pizze)}${esc(r.data)}</li>`).join("")}</ol>` : '<small>Nessun punteggio salvato durante l’evento.</small>'}
+      </div>`;
+    return `<p class="muted">Durante un evento la classifica «Questa settimana» diventa la classifica dell'evento. Parte e finisce da solo. I punteggi valgono anche per la settimana e per sempre. Un solo evento alla volta.</p>
+      ${form}
+      ${clasEv.eventi.length ? clasEv.eventi.map(card).join("") : '<p class="muted">Nessun evento in corso o in programma.</p>'}
+      <h3>Eventi passati</h3>
+      ${clasEv.passati.length ? clasEv.passati.map(passato).join("") : '<p class="muted">Ancora nessun evento finito.</p>'}`;
+  }
+  async function eventiCall(body) {
+    const j = await clasCall({ ...body, codice: store.get(K_CLAS, "") });
+    if (!j.ok && j.errore === "codice") { store.del(K_CLAS); clasLogin(CLAS_ERR.codice, false); return null; }
+    return j;
+  }
+  async function eventiLoad() {
+    clasEv = null; clasRender();
+    const j = await eventiCall({ azione: "eventi" });
+    if (!j) return;
+    clasEv = j.ok ? { eventi: j.eventi || [], passati: j.passati || [] } : { errore: clasErr(j) };
+    clasRender();
+  }
+  const evOk = (j) => { if (j && j.ok) { clasEv = { eventi: j.eventi || [], passati: j.passati || [] }; clasEvEdit = null; clasRender(); return true; } return false; };
+
+  $("#clas-body").addEventListener("submit", async (e) => {
+    if (e.target.id !== "ev-form") return;
+    e.preventDefault();
+    const nome = $("#ev-nome").value.trim(), ini = $("#ev-ini").value, fin = $("#ev-fin").value;
+    const err = (t) => { $("#ev-err").textContent = t; $("#ev-err").hidden = false; };
+    if (nome.length < 2) return err("Scrivi il nome dell'evento.");
+    if (!ini || !fin) return err("Scegli data e ora di inizio e di fine.");
+    if (fin <= ini) return err("La fine deve venire dopo l'inizio.");
+    clasEvEdit = { ...clasEvEdit, nome, inizio: ini, fine: fin };
+    const j = await eventiCall({ azione: "evento-salva", codiceEvento: clasEvEdit.codice || "", nome, inizio: ini.slice(0, 16), fine: fin.slice(0, 16) });
+    if (!j) return;
+    if (evOk(j)) return toast("Evento salvato");
+    err(j.errore && j.errore.length > 12 ? j.errore : clasErr(j));
+  });
+
   $("#clas-body").addEventListener("click", async (e) => {
     if (e.target.closest("#clas-forget")) { store.del(K_CLAS); toast("Codice di gestione tolto da questo telefono"); return clasLoad(); }
+    const t = e.target.closest("[data-clas-tab]");
+    if (t) { clasTab = t.dataset.clasTab; if (clasTab === "eventi") return eventiLoad(); return clasRender(); }
+    if (e.target.closest("#ev-nuovo")) { clasEvEdit = {}; return clasRender(); }
+    if (e.target.closest("#ev-annulla")) { clasEvEdit = null; return clasRender(); }
+    const ev = e.target.closest("[data-ev]");
+    if (ev) {
+      const tutti = [...clasEv.eventi, ...clasEv.passati], v = tutti.find((x) => x.codice === ev.dataset.evId); if (!v) return;
+      const fai = ev.dataset.ev;
+      if (fai === "modifica") { clasEvEdit = { codice: v.codice, nome: v.nome, inizio: v.inizio, fine: v.fine }; return clasRender(); }
+      $("#clas").close();
+      const ok = fai === "termina"
+        ? await ask(`Terminare ora «${v.nome}»?`, "La classifica dell'evento si chiude adesso e finisce tra gli eventi passati.", "Termina ora")
+        : await ask(`Eliminare «${v.nome}»?`, "L'evento sparisce dagli elenchi. I punteggi non si cancellano: restano nella classifica della settimana e di sempre.", "Elimina");
+      $("#clas").showModal();
+      if (!ok) return;
+      ev.disabled = true;
+      const j = await eventiCall({ azione: fai === "termina" ? "evento-termina" : "evento-elimina", codiceEvento: v.codice });
+      if (!j) return;
+      if (evOk(j)) return toast(fai === "termina" ? "Evento terminato" : "Evento eliminato");
+      ev.disabled = false; return toast(j.errore && j.errore.length > 12 ? j.errore : clasErr(j), true);
+    }
     const b = e.target.closest("[data-clas-id]"); if (!b) return;
     const r = clasRows.find((x) => x.id === b.dataset.clasId); if (!r) return;
     const fai = b.dataset.clasDo;
     if (fai === "togli") {
       $("#clas").close();
-      const ok = await ask(`Togliere «${r.nome}» dalla classifica?`, `${fmt(r.incasso)} del ${r.data}. Il punteggio sparisce per tutti ma resta nel Foglio: puoi rimetterlo quando vuoi.`, "Togli");
+      const ok = await ask(`Togliere «${r.nome}» dalla classifica?`, `${pal(r.punti)} del ${r.data}. Il punteggio sparisce per tutti ma resta nel Foglio: puoi rimetterlo quando vuoi.`, "Togli");
       $("#clas").showModal();
       if (!ok) return;
     }
@@ -1342,9 +1449,34 @@
     r.nascosto = fai === "togli"; clasRender();
     toast(fai === "togli" ? "Punteggio tolto dalla classifica" : "Punteggio rimesso in classifica");
   });
-  $("#clas-open").addEventListener("click", () => { $("#clas").showModal(); clasLoad(); });
-  $("#clas-reload").addEventListener("click", clasLoad);
+  $("#clas-open").addEventListener("click", () => { clasTab = "punti"; clasEvEdit = null; $("#clas").showModal(); clasLoad(); });
+  $("#clas-reload").addEventListener("click", () => (clasTab === "eventi" && store.get(K_CLAS, "") ? eventiLoad() : clasLoad()));
   $("#clas").addEventListener("click", (e) => { if (e.target.closest("[data-clas-close]")) $("#clas").close(); });
+
+  /* ---------- Gioco: password per giocare e link da condividere ---------- */
+  const passHash = async (s) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("pallone-gioco|" + s.trim().toLowerCase())))]
+    .map((b) => b.toString(16).padStart(2, "0")).join("");
+  function renderPass() {
+    const on = !!getPath(S.draft.info, "gioco.password");
+    $("#pass-state").textContent = on ? "Password attiva: per giocare bisogna inserirla." : "Nessuna password: chiunque apre il gioco può giocare.";
+    $("#pass-off").hidden = !on;
+    $("#pass-set").textContent = on ? "Cambia" : "Imposta";
+  }
+  $("#pass-set").addEventListener("click", async () => {
+    const v = $("#pass-new").value.trim();
+    if (v.length < 4) return toast("La password deve avere almeno 4 caratteri", true);
+    setPath(S.draft.info, "gioco.password", await passHash(v));
+    $("#pass-new").value = ""; saveDraft(); renderPass();
+    toast(`Password impostata: «${v}»`);
+  });
+  $("#pass-off").addEventListener("click", () => { setPath(S.draft.info, "gioco.password", ""); saveDraft(); renderPass(); toast("Password tolta"); });
+  $("#gioco-share").addEventListener("click", async () => {
+    const url = giocoUrl();
+    const data = { title: "Laura, pedala!", text: "Gioca a «Laura, pedala!» di Pizzeria Pallone", url };
+    try { if (navigator.share) { await navigator.share(data); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+    try { await navigator.clipboard.writeText(url); toast("Link del gioco copiato: " + url); }
+    catch { toast("Link del gioco: " + url); }
+  });
 
   // avvisa prima di chiudere con modifiche non pubblicate
   addEventListener("beforeunload", (e) => { if (!S.demo && isDirty()) { e.preventDefault(); e.returnValue = ""; } });

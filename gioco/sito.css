@@ -1,22 +1,14 @@
 /* Collegamenti del gioco con il sito della pizzeria (file separato: il gioco si aggiorna senza toccarlo).
-   Nel gioco servono solo due righe: questo foglio nel <head> e sito.js in fondo al <body>. */
+   Nel gioco si aggiungono solo: questo foglio nel <head>, classifica.js e sito.js in fondo al <body>. */
 
 /* niente gioco a schermo finché il sito non conferma che è acceso */
-html:not(.sito-ok) { visibility: hidden; }
+html:not(.sito-ok) body > *:not(#pass) { visibility: hidden; }
+html.sito-pass body > *:not(#pass) { display: none !important; }
 
 /* «Ordina una pizza» e gli altri pulsanti-link, con lo stile dei pulsanti del gioco */
 a.btn { display: grid; place-items: center; color: var(--ink); text-decoration: none; text-align: center; }
 
-/* Classifica: riquadro di fine partita e schermata */
-.sclas { display: grid; gap: 10px; padding: 12px; border: 3px solid var(--ink); border-radius: 14px; background: #fff; }
-.sclas p { margin: 0; }
-.sclas__t { font-weight: 700; font-size: 19px; }
-.sclas__due { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.sclas__due .btn { font-size: 18px; min-height: 52px; padding: 6px 8px; }
-.sclas__nomi { display: grid; gap: 8px; }
-.sclas__nomi .btn { font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 19px; }
-.sclas__n { font-size: 14px; color: #5b524a; }
-.sclas .link { background: none; text-decoration: underline; font-weight: 700; min-height: 40px; }
+/* Classifica: schermata con i primi 10 */
 #classifica { z-index: 6; background: #17120fcc; }
 #classifica .foglio { margin-block: auto; }
 .clas { text-align: left; }
@@ -34,3 +26,11 @@ a.btn { display: grid; place-items: center; color: var(--ink); text-decoration: 
 .clas__l .chi b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .clas__l .chi small { font-size: 14px; color: #5b524a; }
 .clas__l .eu { font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 21px; white-space: nowrap; }
+
+.clas__ev { margin: 0; text-align: center; font-weight: 700; color: #8a1d14; }
+.clas__nota { margin: 0; text-align: center; font-size: 14px; color: #5b524a; }
+/* Password per giocare */
+.pass { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 20px; background: var(--verde, #0b4d2c); }
+.pass .foglio { width: min(420px, 100%); display: grid; gap: 10px; text-align: center; }
+.pass input { font: inherit; font-size: 20px; padding: 12px; border: 3px solid var(--ink); border-radius: 12px; text-align: center; }
+.pass #pErr { margin: 0; color: #c0261c; font-weight: 700; min-height: 1.2em; }

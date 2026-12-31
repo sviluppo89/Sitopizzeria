@@ -885,3 +885,5 @@ body.is-table:has(#cartbar[hidden]) { padding-bottom: 0; } /* al tavolo senza or
 .gclas__chi b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .95rem; }
 .gclas__chi small { color: var(--muted); font-size: .8rem; }
 .gclas__eu { font-weight: 900; white-space: nowrap; }
+.gclas__ev { margin: 0 0 6px; color: var(--red-700, #a3141c); font-weight: 800; font-size: .9rem; }
+.gclas__eu small { font-weight: 700; color: var(--muted); font-size: .75rem; }
