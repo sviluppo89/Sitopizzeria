@@ -131,10 +131,10 @@ function nicknameNonValido_(s) {
 }
 
 // Confronta il nickname «ripulito» (accenti, numeri al posto delle lettere, lettere ripetute, spazi)
-var RADICI = ['cazz', 'minchi', 'fancul', 'vaffanc', 'stronz', 'puttan', 'troia', 'troie', 'merd', 'coglion', 'frocio', 'froci', 'frocett',
+var RADICI = ['cazz', 'cazzo', 'minchi', 'fancul', 'vaffanc', 'stronz', 'puttan', 'troia', 'troie', 'merd', 'coglion', 'frocio', 'froci', 'frocett',
   'ricchion', 'culatton', 'bocchin', 'pompin', 'sborr', 'zoccol', 'mignott', 'inculat', 'segaiol', 'porcodio', 'porcoddio', 'diocan',
   'dioporc', 'diobo', 'porcamadon', 'madonnaputt', 'diomerd', 'cristodi', 'porcogiuda', 'bastard', 'handicappat', 'mongoloid', 'ritardat',
-  'terron', 'zingar', 'nigg', 'negher', 'negrett', 'hitler', 'nazist', 'mussolin', 'fascist', 'duce',
+  'terron', 'zingar', 'nigg', 'negher', 'negrett', 'hitler', 'nazist', 'mussolin', 'fascist',
   'fuck', 'fuk', 'shit', 'bitch', 'cunt', 'pussy', 'whore', 'slut', 'faggot', 'retard', 'porn', 'stupr', 'pedofil',
   'figadi', 'leccaculo', 'rottinculo', 'ciucciam', 'succhiam', 'sucamelo', 'sucami', 'kkk', 'isis', 'allahakbar'];
 var PAROLE = ['culo', 'figa', 'fica', 'pene', 'ano', 'sesso', 'sex', 'tette', 'nazi', 'ss', 'pirla', 'cesso', 'deficiente', 'idiota', 'scemo',
@@ -150,7 +150,8 @@ function volgare_(n) {
   var corto = tutto.replace(/(.)\1+/g, '$1');
   for (var i = 0; i < RADICI.length; i++) {
     var r = semplifica_(RADICI[i]), rc = r.replace(/(.)\1+/g, '$1');
-    if (tutto.indexOf(r) >= 0 || corto.indexOf(rc) >= 0) return true;
+    // le radici corte (es. «kkk», «nigg») si cercano solo così come sono: accorciate («k», «nig») bloccherebbero nomi innocui
+    if (tutto.indexOf(r) >= 0 || (rc.length >= 4 && corto.indexOf(rc) >= 0)) return true;
   }
   var parole = t.split(/[^a-z]+/);
   for (var j = 0; j < parole.length; j++) {
