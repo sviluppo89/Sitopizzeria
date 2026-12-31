@@ -109,7 +109,8 @@ function controlla_(b) {
   if (b.secondi != null) {
     if (typeof b.secondi !== 'number' || !isFinite(b.secondi) || b.secondi < 0 || b.secondi > 3 * 3600) return 'Questo punteggio non si può salvare.';
     if (b.punti > 12 * b.secondi + 40) return 'Questo punteggio non si può salvare.';
-    if (b.dove === 'Pizzeria' && b.secondi < 150) return 'Questo punteggio non si può salvare.';
+    // la durata del turno non è fissa (circa 3 minuti, a volte meno o di più): si scarta solo l'impossibile
+    if (b.dove === 'Pizzeria' && b.secondi < 90) return 'Questo punteggio non si può salvare.';
   }
   return '';
 }
