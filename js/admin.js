@@ -1228,7 +1228,7 @@
     make($("#qr-table"), base.replace(/[?#].*$/, "") + "?tavolo");
   }
   // QR solo del gioco (scheda Gioco)
-  const giocoUrl = () => siteUrl().replace(/[?#].*$/, "").replace(/\/?$/, "/") + "gioco/";
+  const giocoUrl = () => siteUrl().replace(/[?#].*$/, "").replace(/\/?$/, "/") + "gioca/"; // pagina d'invito con l'anteprima, porta al gioco
   function renderQRGioco() {
     const box = $("#qr-gioco"); box.innerHTML = "";
     if (!window.QRCode) { box.textContent = "QR non disponibile senza connessione."; return; }

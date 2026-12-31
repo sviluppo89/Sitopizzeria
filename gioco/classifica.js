@@ -32,12 +32,20 @@
   }
   const NON_RISPONDE = 'La classifica non risponde: il gioco funziona lo stesso. Riprova più tardi.';
 
+  // al gioco si mandano solo le posizioni delle classifiche scelte dall'admin (0 = il gioco non mostra il riquadro).
+  // Durante un evento la sua posizione si manda sempre.
+  const perGioco = (j) => {
+    const vuoleSett = CFG.liste !== 'sempre' || !!j.evento, vuoleSempre = CFG.liste !== 'settimana';
+    const r = { settimana: vuoleSett ? j.settimana : 0, sempre: vuoleSempre ? j.sempre : 0 };
+    if (j.evento) r.evento = j.evento;
+    return r;
+  };
   const api = (window.lauraClassifica = {
     attiva: false,
     async posizione(punti) {
       const j = await chiama(null, 'azione=posizione&punti=' + encodeURIComponent(punti));
       if (!j || !j.ok) throw new Error('classifica');
-      return j.evento ? { settimana: j.settimana, sempre: j.sempre, evento: j.evento } : { settimana: j.settimana, sempre: j.sempre };
+      return perGioco(j);
     },
     async salva(d) {
       let j;
@@ -51,7 +59,7 @@
       try { localStorage[MEM] = JSON.stringify(ultimaLista); } catch (e) { /* niente */ }
       try { sessionStorage.lauraUltimo = JSON.stringify({ id: j.id }); } catch (e) { /* niente */ }
       setTimeout(mostraVedi, 0);
-      return j.evento ? { settimana: j.settimana, sempre: j.sempre, evento: j.evento } : { settimana: j.settimana, sempre: j.sempre };
+      return perGioco(j);
     },
   });
 
@@ -92,13 +100,21 @@
     b.addEventListener('click', () => apri(ultimo && ultimo.risposta));
     s.after(b);
   }
+  // i riquadri «1° questa settimana» / «1° di sempre» del gioco aprono la classifica giusta
+  document.addEventListener('click', (e) => {
+    const p = e.target.closest && e.target.closest('#fPos p');
+    if (!p || !api.attiva) return;
+    apri(ultimo && ultimo.risposta, /di sempre/i.test(p.textContent) ? 'sempre' : 'settimana');
+  });
   // una nuova partita nasconde «Vedi la classifica»
   document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('#bRi,#bGo') && el('bVedi')) el('bVedi').hidden = true; }, true);
 
   /* ---------- schermata classifica ---------- */
-  const LISTE = () => (CFG.liste === 'settimana' ? ['settimana'] : CFG.liste === 'sempre' ? ['sempre'] : ['settimana', 'sempre']);
+  // le classifiche scelte dall'admin; durante un evento la sua classifica («settimana») c'è sempre
+  const LISTE = () => (CFG.liste === 'settimana' ? ['settimana'] : CFG.liste === 'sempre' ? (dati && dati.evento ? ['settimana', 'sempre'] : ['sempre']) : ['settimana', 'sempre']);
+  const PRIMA = () => LISTE()[0];
   let dati = null, scheda = 'settimana';
-  async function apri(ris) {
+  async function apri(ris, quale) {
     let s = el('classifica');
     if (!s) {
       s = document.createElement('section');
@@ -106,8 +122,8 @@
       document.body.append(s);
     }
     s.hidden = false;
-    scheda = LISTE()[0];
     dati = ultimaLista && ultimaLista.liste ? ultimaLista : null;
+    scheda = quale || PRIMA();
     if (ris && ris.liste) dati = { ...(dati || {}), liste: ris.liste, evento: ris.evInfo || (dati && dati.evento) || null }; // appena salvato: subito la classifica aggiornata
     disegna(s, dati ? '' : 'Carico la classifica…');
     if (ris && ris.liste) return; // dopo il salvataggio la risposta ha già la classifica aggiornata
@@ -121,6 +137,7 @@
     }
   }
   function disegna(s, msg) {
+    if (!LISTE().includes(scheda)) scheda = LISTE()[0];
     const ev = dati && dati.evento;
     const tit = { settimana: ev ? ev.nome : 'Questa settimana', sempre: 'Di sempre' };
     const l = LISTE();

@@ -48,14 +48,14 @@
   // («solo con il link»: il gioco funziona ma il sito non lo mostra; lo raggiunge chi ha il link)
   const GIOCO_ON = !!(C.gioco && C.gioco.attivo === true);
   const GIOCO = GIOCO_ON && C.gioco.soloLink !== true;
-  const GIOCO_V = "20261231d"; // cambia a ogni aggiornamento del gioco
+  const GIOCO_V = "20261231f"; // cambia a ogni aggiornamento del gioco
   const GIOCO_URL = TABLE ? "gioco/?tavolo&v=" + GIOCO_V : "gioco/?v=" + GIOCO_V;
   if (GIOCO) {
     $("#gioco-spot").hidden = false;
     ["#play-menu", "#play-sent"].forEach((s) => { const a = $(s); a.hidden = false; a.href = GIOCO_URL; });
   } else ["#gioco-spot", "#play-sent"].forEach((s) => { const a = $(s); if (a) a.remove(); });
   if (GIOCO) $("#gioco-share").addEventListener("click", async () => {
-    const url = location.href.replace(/[?#].*$/, "").replace(/[^/]*$/, "") + "gioco/";
+    const url = location.href.replace(/[?#].*$/, "").replace(/[^/]*$/, "") + "gioca/"; // pagina d'invito con l'anteprima, porta al gioco
     const dati = { title: "Laura, pedala!", text: "Gioca a «Laura, pedala!» di Pizzeria Pallone: quanti palleuro fai?", url };
     try { if (navigator.share) { await navigator.share(dati); return; } } catch (e) { if (e && e.name === "AbortError") return; }
     try { await navigator.clipboard.writeText(url); siteToast("Link del gioco copiato: mandalo a chi vuoi"); } catch { prompt("Copia il link del gioco:", url); }
@@ -63,10 +63,13 @@
   // Classifiche del gioco nello spazio del gioco: si caricano solo quando il cliente ci arriva
   const G_URL = GIOCO && C.gioco.classifica === true && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(C.gioco.url || "") ? C.gioco.url : "";
   if (G_URL) {
-    const box = $("#gioco-clas"), liste = C.gioco.liste === "settimana" ? ["settimana"] : C.gioco.liste === "sempre" ? ["sempre"] : ["settimana", "sempre"];
-    let dati = null, sch = liste[0];
+    const box = $("#gioco-clas"), scelta = C.gioco.liste === "settimana" ? ["settimana"] : C.gioco.liste === "sempre" ? ["sempre"] : ["settimana", "sempre"];
+    let dati = null, liste = scelta, sch = scelta[0];
     const draw = () => {
       const ev = dati && dati.evento;
+      // durante un evento la sua classifica si vede sempre, qualunque sia la scelta dell'admin
+      const prima = liste; liste = ev && !scelta.includes("settimana") ? ["settimana", ...scelta] : scelta;
+      if (liste !== prima && ev) sch = "settimana";
       const TIT = { settimana: ev ? String(ev.nome) : "Questa settimana", sempre: "Di sempre" };
       $("#gioco-clas-tabs").innerHTML = liste.length > 1 ? liste.map((k) => `<button type="button" role="tab" aria-selected="${k === sch}" data-gk="${k}">${esc(TIT[k])}</button>`).join("") : `<span class="gclas__one">${esc(TIT[sch])}</span>`;
       const l = !dati ? [] : sch === "settimana" ? (ev ? dati.liste.evento : dati.liste.settimana) || [] : dati.liste.sempre || [];
