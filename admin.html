@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/admin.css?v=20261231a">
+  <link rel="stylesheet" href="css/admin.css?v=20261231b">
 </head>
 <body>
 
@@ -196,10 +196,19 @@
               <div class="qr" id="qr-gioco"></div>
               <button class="btn btn--light btn--sm" type="button" id="qr-gioco-download">Scarica</button>
             </div>
-            <div class="btnrow">
-              <button type="button" class="btn btn--light" id="gioco-share">Condividi il link del gioco</button>
-              <button type="button" class="btn btn--light" id="clas-open">Gestisci classifica</button>
-            </div>
+            <button type="button" class="btn btn--light btn--block" id="gioco-share">Condividi il link del gioco</button>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head"><h2>Classifica</h2></div>
+            <p class="muted">Togli i punteggi che non vanno bene (nickname offensivi, imbrogli) o rimettili. Non si cancella niente dal Foglio.</p>
+            <button type="button" class="btn btn--light btn--block" id="clas-open">Punteggi: togli e rimetti</button>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head"><h2>Eventi a premi</h2></div>
+            <p class="muted">Una sfida a tempo, per esempio «Sfida del weekend»: scegli nome, inizio e fine. Mentre è in corso la classifica «Questa settimana» diventa la classifica dell'evento; alla fine trovi qui la classifica finale per premiare i primi.</p>
+            <button type="button" class="btn btn--primary btn--block" id="ev-open">Crea o gestisci un evento</button>
           </div>
         </form>
       </section>
@@ -343,8 +352,8 @@
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="js/vendor/qrcode.min.js" defer></script>
-  <script src="js/icons.js?v=20261231a" defer></script>
-  <script src="js/art.js?v=20261231a" defer></script>
-  <script src="js/admin.js?v=20261231a" defer></script>
+  <script src="js/icons.js?v=20261231b" defer></script>
+  <script src="js/art.js?v=20261231b" defer></script>
+  <script src="js/admin.js?v=20261231b" defer></script>
 </body>
 </html>

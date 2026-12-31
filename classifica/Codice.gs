@@ -86,8 +86,8 @@ function salva_(b) {
   cache.put('invii', String(n + 1), 600);
 
   var riga = { data: ora, nome: b.nome, punti: b.punti, pizze: b.pizze, livello: b.livello, dove: b.dove, settimana: settimana_(ora), nascosto: false, id: b.id, secondi: Math.round(b.secondi || 0) };
-  // l'apostrofo davanti impedisce al Foglio di leggere il testo come una formula
-  sh.appendRow([ora, "'" + riga.nome, riga.punti, riga.pizze, "'" + riga.livello, riga.dove, riga.settimana, '', riga.id, riga.secondi]);
+  // l'apostrofo davanti fa restare testo il valore: il Foglio non lo trasforma in data, numero o formula
+  sh.appendRow([ora, "'" + riga.nome, riga.punti, riga.pizze, "'" + riga.livello, riga.dove, "'" + riga.settimana, '', "'" + riga.id, riga.secondi]);
   cache.remove('classifica');
   righe.push(riga);
   return risposta_(righe, riga, false);
@@ -278,7 +278,7 @@ function eventoSalva_(b) {
   }
   var sh = foglioEventi_();
   if (vecchio) sh.getRange(vecchio.riga, 2, 1, 3).setValues([["'" + nome, ini, fin]]);
-  else sh.appendRow([codice_(), "'" + nome, ini, fin, ora, '']);
+  else sh.appendRow(["'" + codice_(), "'" + nome, ini, fin, ora, '']);
   CacheService.getScriptCache().remove('classifica');
   return eventiAdmin_();
 }
@@ -418,7 +418,7 @@ function righe_(sh) {
   if (n < 1) return [];
   return sh.getRange(2, 1, n, INTESTAZIONE.length).getValues().map(function (v) {
     return { data: new Date(v[C.data]), nome: String(v[C.nome]), punti: Number(v[C.punti]), pizze: Number(v[C.pizze]) || 0, livello: String(v[C.livello]),
-      dove: String(v[C.dove]), settimana: String(v[C.settimana]), nascosto: String(v[C.nascosto]).trim() !== '', id: String(v[C.id]), secondi: Number(v[C.secondi]) };
+      dove: String(v[C.dove]), settimana: settimana_(new Date(v[C.data])), nascosto: String(v[C.nascosto]).trim() !== '', id: String(v[C.id]), secondi: Number(v[C.secondi]) };
   }).filter(function (r) { return r.id; });
 }
 

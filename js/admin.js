@@ -1321,6 +1321,7 @@
     }
     clasRows = (j.righe || []).map((r) => ({ ...r, punti: Number(r.punti) | 0, pizze: Number(r.pizze) | 0 }));
     clasFoglio = /^https:\/\/docs\.google\.com\//.test(j.foglio || "") ? j.foglio : "";
+    if (clasTab === "eventi") return eventiLoad();
     clasRender();
   }
   let clasTab = "punti", clasEv = null, clasEvEdit = null;
@@ -1372,10 +1373,10 @@
         <small>Dal ${esc(v.inizioTesto)} al ${esc(v.fineTesto)}</small>
         ${(v.classifica || []).length ? `<ol>${v.classifica.map((r) => `<li><b>${esc(r.nome)}</b> · ${pal(r.punti)} · ${stelle(r.pizze)}${esc(r.data)}</li>`).join("")}</ol>` : '<small>Nessun punteggio salvato durante l’evento.</small>'}
       </div>`;
-    return `<p class="muted">Durante un evento la classifica «Questa settimana» diventa la classifica dell'evento. Parte e finisce da solo. I punteggi valgono anche per la settimana e per sempre. Un solo evento alla volta.</p>
+    return `<p class="muted"><b>Come funziona:</b> scegli nome, giorno e ora di inizio e di fine. L'evento parte e finisce da solo. Mentre è in corso, nel gioco e nel sito la classifica «Questa settimana» diventa la classifica dell'evento. Un solo evento alla volta.</p>
       ${form}
       ${clasEv.eventi.length ? clasEv.eventi.map(card).join("") : '<p class="muted">Nessun evento in corso o in programma.</p>'}
-      <h3>Eventi passati</h3>
+      <h3>Eventi passati: classifiche finali</h3>
       ${clasEv.passati.length ? clasEv.passati.map(passato).join("") : '<p class="muted">Ancora nessun evento finito.</p>'}`;
   }
   async function eventiCall(body) {
@@ -1410,7 +1411,7 @@
   $("#clas-body").addEventListener("click", async (e) => {
     if (e.target.closest("#clas-forget")) { store.del(K_CLAS); toast("Codice di gestione tolto da questo telefono"); return clasLoad(); }
     const t = e.target.closest("[data-clas-tab]");
-    if (t) { clasTab = t.dataset.clasTab; if (clasTab === "eventi") return eventiLoad(); return clasRender(); }
+    if (t) { clasTab = t.dataset.clasTab; $("#clas-title").textContent = clasTab === "eventi" ? "Eventi a premi" : "Classifica"; if (clasTab === "eventi") return eventiLoad(); return clasRender(); }
     if (e.target.closest("#ev-nuovo")) { clasEvEdit = {}; return clasRender(); }
     if (e.target.closest("#ev-annulla")) { clasEvEdit = null; return clasRender(); }
     const ev = e.target.closest("[data-ev]");
@@ -1449,7 +1450,9 @@
     r.nascosto = fai === "togli"; clasRender();
     toast(fai === "togli" ? "Punteggio tolto dalla classifica" : "Punteggio rimesso in classifica");
   });
-  $("#clas-open").addEventListener("click", () => { clasTab = "punti"; clasEvEdit = null; $("#clas").showModal(); clasLoad(); });
+  const apriClas = (tab) => { clasTab = tab; clasEvEdit = null; $("#clas-title").textContent = tab === "eventi" ? "Eventi a premi" : "Classifica"; $("#clas").showModal(); clasLoad(); };
+  $("#clas-open").addEventListener("click", () => apriClas("punti"));
+  $("#ev-open").addEventListener("click", () => apriClas("eventi"));
   $("#clas-reload").addEventListener("click", () => (clasTab === "eventi" && store.get(K_CLAS, "") ? eventiLoad() : clasLoad()));
   $("#clas").addEventListener("click", (e) => { if (e.target.closest("[data-clas-close]")) $("#clas").close(); });
 
