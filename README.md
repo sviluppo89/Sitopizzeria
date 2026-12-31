@@ -59,15 +59,17 @@ I collegamenti con il sito stanno in file separati:
 Nel gioco si aggiungono solo queste righe:
 
 ```html
-<link rel="stylesheet" href="sito.css">      <!-- nel <head>, dopo il link ai font -->
-<script src="classifica.js"></script>        <!-- in fondo, prima di </body> -->
-<script src="sito.js"></script>
+<link rel="stylesheet" href="sito.css?v=AAAAMMGGx">      <!-- nel <head>, dopo il link ai font -->
+<script src="classifica.js?v=AAAAMMGGx"></script>        <!-- in fondo, prima di </body> -->
+<script src="sito.js?v=AAAAMMGGx"></script>
 ```
 
 **«Aggiorna il gioco»**: riprendere `index.html` e tutta `img/` dal link (togliendo le immagini
 che non ci sono più), rimettere le righe, provare tutto da telefono (gioco acceso e spento,
 classifica accesa e spenta, salvataggio, evento, Foglio giù, password) e chiedere l'ok prima di pubblicare.
 I punteggi stanno nel Foglio Google: aggiornare il gioco non li tocca.
+A ogni aggiornamento cambiare la versione (`?v=…`) nelle tre righe, in `GIOCO_V` di `js/app.js` e in `index.html`/`admin.html`:
+così i telefoni caricano subito il gioco nuovo e non quello rimasto in memoria.
 Tutto si gestisce in Area riservata › scheda **Gioco** (interruttori, solo con il link, password, QR, gestisci classifica ed eventi).
 
 ### Classifica (Foglio Google)

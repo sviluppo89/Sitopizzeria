@@ -48,7 +48,8 @@
   // («solo con il link»: il gioco funziona ma il sito non lo mostra; lo raggiunge chi ha il link)
   const GIOCO_ON = !!(C.gioco && C.gioco.attivo === true);
   const GIOCO = GIOCO_ON && C.gioco.soloLink !== true;
-  const GIOCO_URL = TABLE ? "gioco/?tavolo" : "gioco/";
+  const GIOCO_V = "20261231d"; // cambia a ogni aggiornamento del gioco
+  const GIOCO_URL = TABLE ? "gioco/?tavolo&v=" + GIOCO_V : "gioco/?v=" + GIOCO_V;
   if (GIOCO) {
     $("#gioco-spot").hidden = false;
     ["#play-menu", "#play-sent"].forEach((s) => { const a = $(s); a.hidden = false; a.href = GIOCO_URL; });
